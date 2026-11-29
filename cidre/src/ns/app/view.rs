@@ -88,6 +88,14 @@ impl View {
     #[objc::msg_send(setHidden:)]
     pub fn set_hidden(&mut self, val: bool);
 
+    /// Whether the view clips its drawing and its subviews to its bounds: off by default
+    /// since macOS 14.
+    #[objc::msg_send(clipsToBounds)]
+    pub fn clips_to_bounds(&self) -> bool;
+
+    #[objc::msg_send(setClipsToBounds:)]
+    pub fn set_clips_to_bounds(&mut self, val: bool);
+
     /// The text shown when the pointer rests over the view.
     #[objc::msg_send(toolTip)]
     pub fn tool_tip(&self) -> Option<arc::R<ns::String>>;

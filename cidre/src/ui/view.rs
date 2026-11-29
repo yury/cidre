@@ -134,6 +134,13 @@ impl View {
     #[objc::msg_send(setHidden:)]
     pub fn set_hidden(&self, val: bool);
 
+    /// Whether the view confines its subviews to its bounds (its layer's `masksToBounds`).
+    #[objc::msg_send(clipsToBounds)]
+    pub fn clips_to_bounds(&self) -> bool;
+
+    #[objc::msg_send(setClipsToBounds:)]
+    pub fn set_clips_to_bounds(&mut self, val: bool);
+
     /// Animatable.
     #[objc::msg_send(alpha)]
     pub fn alpha(&self) -> cg::Float;
