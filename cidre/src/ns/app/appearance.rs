@@ -45,6 +45,15 @@ impl Appearance {
     #[objc::available(macos = 11.0)]
     pub fn current_drawing() -> arc::R<Self>;
 
+    /// The name in `names` closest to this appearance (a high-contrast dark one matches
+    /// [`AppearanceName::dark_aqua`]), or none when nothing in `names` is close.
+    #[objc::msg_send(bestMatchFromAppearancesWithNames:)]
+    #[objc::available(macos = 10.14)]
+    pub fn best_match_from_appearances_with_names(
+        &self,
+        names: &ns::Array<AppearanceName>,
+    ) -> Option<arc::R<AppearanceName>>;
+
     #[cfg(feature = "blocks")]
     #[objc::msg_send(performAsCurrentDrawingAppearance:)]
     #[objc::available(macos = 11.0)]
@@ -74,4 +83,22 @@ impl ns::View {
     #[objc::msg_send(effectiveAppearance)]
     #[objc::available(macos = 10.9)]
     pub fn effective_appearance(&self) -> arc::R<Appearance>;
+}
+
+#[cfg(test)]
+mod tests {
+    use crate::ns;
+
+    #[test]
+    fn best_match() {
+        let (aqua, dark) = (ns::AppearanceName::aqua(), ns::AppearanceName::dark_aqua());
+        let appearance = ns::Appearance::named(dark).unwrap();
+        let found = appearance
+            .best_match_from_appearances_with_names(&ns::Array::from_slice(&[aqua, dark]))
+            .unwrap();
+        assert!(found.eq_ns_string(dark));
+        let found =
+            appearance.best_match_from_appearances_with_names(&ns::Array::from_slice(&[aqua]));
+        assert!(found.is_none());
+    }
 }
