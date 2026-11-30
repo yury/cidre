@@ -18,6 +18,8 @@ define_obj_type!(
     sym AVPlayerViewController
 );
 
+impl ns::KvObserverRegistration for PlayerViewController {}
+
 impl PlayerViewController {
     /// The player from which to source the media content for the view controller.
     #[objc::msg_send(player)]

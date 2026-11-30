@@ -81,6 +81,8 @@ define_obj_type!(
     pub Player(ns::Id)
 );
 
+impl ns::KvObserverRegistration for Player {}
+
 impl Player {
     #[objc::init(initWithURL:)]
     pub fn init_with_url(self, url: &ns::Url) -> arc::R<Player>;
