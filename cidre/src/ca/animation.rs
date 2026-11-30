@@ -188,11 +188,13 @@ impl SpringAnimation {
     /// A spring described as it feels: how long it seems to take, and how much it
     /// overshoots (0 for none, up to 1). The key path is set afterwards.
     #[objc::available(macos = 14.0, ios = 17.0, tvos = 17.0, visionos = 1.0)]
+    #[allow(unused_unsafe)]
     pub fn with_perceptual_duration_bounce(
         perceptual_duration: ns::TimeInterval,
         bounce: crate::cg::Float,
     ) -> arc::R<Self> {
-        Self::alloc().init_with_perceptual_duration_bounce(perceptual_duration, bounce)
+        // The class is always there, its initializer not: unsafe below its OS versions.
+        unsafe { Self::alloc().init_with_perceptual_duration_bounce(perceptual_duration, bounce) }
     }
 
     /// Default is 1.

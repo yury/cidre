@@ -97,8 +97,10 @@ impl SpringTimingParams {
     /// A spring described as it feels: how long it seems to take, and how much it
     /// overshoots (0 for none, up to 1).
     #[objc::available(ios = 17.0, tvos = 17.0, visionos = 1.0)]
+    #[allow(unused_unsafe)]
     pub fn with_duration_bounce(duration: ns::TimeInterval, bounce: cg::Float) -> arc::R<Self> {
-        Self::alloc().init_with_duration_bounce(duration, bounce)
+        // The class is always there, its initializer not: unsafe below its OS versions.
+        unsafe { Self::alloc().init_with_duration_bounce(duration, bounce) }
     }
 
     #[objc::msg_send(initialVelocity)]
