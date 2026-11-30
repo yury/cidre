@@ -536,6 +536,14 @@ mod interaction;
 pub use interaction::AnyInteraction;
 pub use interaction::Interaction;
 
+mod hover_style;
+pub use hover_style::HoverAutomaticEffect;
+pub use hover_style::HoverEffect;
+pub use hover_style::HoverHighlightEffect;
+pub use hover_style::HoverLiftEffect;
+pub use hover_style::HoverStyle;
+pub use hover_style::Shape;
+
 mod pointer_interaction;
 pub use pointer_interaction::AnyPointerInteractionDelegate;
 pub use pointer_interaction::PointerEffect;
