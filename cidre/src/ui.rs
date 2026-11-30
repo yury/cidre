@@ -250,7 +250,9 @@ pub use activity::Activity;
 #[cfg(target_os = "ios")]
 mod activity_items_configuration;
 #[cfg(target_os = "ios")]
-pub use activity_items_configuration::{ActivityItemsCfg, title_key as activity_items_metadata_title_key};
+pub use activity_items_configuration::{
+    ActivityItemsCfg, title_key as activity_items_metadata_title_key,
+};
 #[cfg(target_os = "ios")]
 mod activity_view_controller;
 #[cfg(target_os = "ios")]
@@ -304,6 +306,10 @@ pub use drop_interaction::DropOperation;
 pub use drop_interaction::DropProposal;
 
 mod feedback_generator;
+pub use feedback_generator::ImpactFeedbackGenerator;
+pub use feedback_generator::ImpactFeedbackStyle;
+pub use feedback_generator::NotificationFeedbackGenerator;
+pub use feedback_generator::NotificationFeedbackType;
 pub use feedback_generator::SelectionFeedbackGenerator;
 
 mod drop_session;
@@ -342,15 +348,15 @@ pub use collection_view_list_cell::CollectionViewListCell;
 mod cell_accessory;
 pub use cell_accessory::CellAccessory;
 pub use cell_accessory::CellAccessoryCheckmark;
-pub use cell_accessory::CellAccessoryMultiselect;
 pub use cell_accessory::CellAccessoryCustomView;
-pub use cell_accessory::CellAccessoryPlacement;
 pub use cell_accessory::CellAccessoryDelete;
 pub use cell_accessory::CellAccessoryDetail;
 pub use cell_accessory::CellAccessoryDisclosureIndicator;
 pub use cell_accessory::CellAccessoryDisplayedState;
+pub use cell_accessory::CellAccessoryMultiselect;
 pub use cell_accessory::CellAccessoryOutlineDisclosure;
 pub use cell_accessory::CellAccessoryOutlineDisclosureStyle;
+pub use cell_accessory::CellAccessoryPlacement;
 
 mod collection_view_item_registration;
 pub use collection_view_item_registration::CollectionViewCellRegistration;
@@ -529,7 +535,28 @@ pub use image_symbol_configuration::ImageSymbolWeight;
 mod interaction;
 pub use interaction::AnyInteraction;
 pub use interaction::Interaction;
+
+mod pointer_interaction;
+pub use pointer_interaction::AnyPointerInteractionDelegate;
+pub use pointer_interaction::PointerEffect;
+pub use pointer_interaction::PointerHighlightEffect;
+pub use pointer_interaction::PointerHoverEffect;
+pub use pointer_interaction::PointerInteraction;
+pub use pointer_interaction::PointerInteractionDelegate;
+pub use pointer_interaction::PointerInteractionDelegateImpl;
+pub use pointer_interaction::PointerLiftEffect;
+pub use pointer_interaction::PointerRegion;
+pub use pointer_interaction::PointerShape;
+pub use pointer_interaction::PointerStyle;
+
+mod view_property_animator;
 pub use interaction::InteractionImpl;
+pub use view_property_animator::CubicTimingParams;
+pub use view_property_animator::SpringTimingParams;
+pub use view_property_animator::ViewAnimatingPosition;
+pub use view_property_animator::ViewAnimatingState;
+pub use view_property_animator::ViewAnimationCurve;
+pub use view_property_animator::ViewPropAnimator;
 
 mod hinge;
 pub use hinge::Hinge;
@@ -606,9 +633,9 @@ mod window_scene;
 pub use window_scene::SceneSizeRestrictions;
 pub use window_scene::WindowScene;
 pub use window_scene::WindowSceneDelegate;
+pub use window_scene::WindowSceneDelegateImpl;
 pub use window_scene::WindowSceneGeometryPreferences;
 pub use window_scene::WindowSceneGeometryPreferencesIos;
-pub use window_scene::WindowSceneDelegateImpl;
 
 #[cfg(target_os = "ios")]
 mod window_scene_activation_request_options;
@@ -784,10 +811,13 @@ pub use collection_view_compositional_layout::ContentInsetsRef;
 pub use collection_view_compositional_layout::RectAlignment;
 #[cfg(not(any(target_os = "tvos", target_os = "watchos")))]
 mod list_separator_configuration;
+#[cfg(all(
+    feature = "blocks",
+    not(any(target_os = "tvos", target_os = "watchos"))
+))]
+pub use collection_layout_list::ItemSeparatorHandler;
 #[cfg(not(any(target_os = "tvos", target_os = "watchos")))]
 pub use list_separator_configuration::{ListSeparatorCfg, ListSeparatorVisibility};
-#[cfg(all(feature = "blocks", not(any(target_os = "tvos", target_os = "watchos"))))]
-pub use collection_layout_list::ItemSeparatorHandler;
 mod collection_layout_list;
 pub use collection_layout_list::{
     Appearance as CollectionLayoutListAppearance, CollectionLayoutListCfg,

@@ -7,6 +7,7 @@
 // The module as a whole is compiled for OS 26; what is newer, or missing on a
 // platform, is gated again here.
 
+mod asset_inventory;
 /// New in OS 27.
 #[cfg(all(
     feature = "av",
@@ -22,8 +23,7 @@ mod capture_input_sequence_provider;
 /// Not on tvOS.
 #[cfg(not(target_os = "tvos"))]
 mod dictation_transcriber;
-mod asset_inventory;
-pub use asset_inventory::{AssetInventory,AssetInstallationRequest};
+pub use asset_inventory::{AssetInstallationRequest, AssetInventory};
 mod speech_analyzer;
 mod speech_detector;
 mod speech_module;

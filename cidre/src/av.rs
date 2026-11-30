@@ -285,8 +285,6 @@ mod time;
 mod kit;
 #[cfg(feature = "av_kit")]
 pub use kit::AudioSessionRouteSelection;
-#[cfg(all(feature = "av_kit", target_os = "macos", feature = "app"))]
-pub use kit::PlayerView;
 #[cfg(all(feature = "av_kit", target_os = "ios"))]
 pub use kit::CaptureDeviceDescriptor;
 #[cfg(all(feature = "av_kit", target_os = "ios"))]
@@ -311,6 +309,8 @@ pub use kit::PipSampleBufPlayerDelegateImpl;
 pub use kit::PipViewCallController;
 #[cfg(feature = "av_kit")]
 pub use kit::PlaybackSpeed;
+#[cfg(all(feature = "av_kit", target_os = "macos", feature = "app"))]
+pub use kit::PlayerView;
 #[cfg(all(
     feature = "av_kit",
     any(target_os = "ios", target_os = "visionos", target_os = "tvos")

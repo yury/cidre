@@ -80,12 +80,16 @@ mod tests {
         formatter.set_locale(Some(&ns::Locale::with_locale_id(ns::str!(c"en_US"))));
         formatter.set_number_style(ns::NumberFormatterStyle::Decimal);
         assert_eq!(formatter.number_style(), ns::NumberFormatterStyle::Decimal);
-        let s = formatter.string_from_number(&ns::Number::with_u32(1204)).unwrap();
+        let s = formatter
+            .string_from_number(&ns::Number::with_u32(1204))
+            .unwrap();
         assert_eq!(s.to_string(), "1,204");
 
         formatter.set_number_style(ns::NumberFormatterStyle::Currency);
         formatter.set_currency_code(Some(ns::str!(c"USD")));
-        let s = formatter.string_from_number(&ns::Number::with_f64(25.)).unwrap();
+        let s = formatter
+            .string_from_number(&ns::Number::with_f64(25.))
+            .unwrap();
         assert_eq!(s.to_string(), "$25.00");
     }
 }

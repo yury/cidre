@@ -83,8 +83,10 @@ impl SearchController {
     /// `results` shows the results while searching; `None` for the view controller under
     /// the search bar to show them itself.
     #[objc::init(initWithSearchResultsController:)]
-    pub fn init_with_results_vc(self, results: Option<&ui::ViewController>)
-    -> arc::R<SearchController>;
+    pub fn init_with_results_vc(
+        self,
+        results: Option<&ui::ViewController>,
+    ) -> arc::R<SearchController>;
 
     pub fn with_results_vc(results: Option<&ui::ViewController>) -> arc::R<Self> {
         Self::alloc().init_with_results_vc(results)

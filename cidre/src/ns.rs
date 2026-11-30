@@ -113,6 +113,21 @@ pub use user_activity::UserActivityPersistentId;
 mod user_defaults;
 pub use user_defaults::UserDefaults;
 
+mod symbol_effect;
+pub use symbol_effect::SymbolAppearEffect;
+pub use symbol_effect::SymbolBounceEffect;
+pub use symbol_effect::SymbolBreatheEffect;
+pub use symbol_effect::SymbolContentTransition;
+pub use symbol_effect::SymbolDisappearEffect;
+pub use symbol_effect::SymbolEffect;
+pub use symbol_effect::SymbolEffectOpts;
+pub use symbol_effect::SymbolPulseEffect;
+pub use symbol_effect::SymbolReplaceContentTransition;
+pub use symbol_effect::SymbolRotateEffect;
+pub use symbol_effect::SymbolScaleEffect;
+pub use symbol_effect::SymbolVariableColorEffect;
+pub use symbol_effect::SymbolWiggleEffect;
+
 mod value;
 pub use value::Number;
 pub use value::Value;

@@ -4,7 +4,10 @@ define_obj_type!(#[doc(alias = "UIActivityViewController")] pub ActivityViewCont
 
 impl ActivityViewController {
     #[objc::init(initWithActivityItemsConfiguration:)]
-    pub fn init_with_items_cfg(self, configuration: &ui::ActivityItemsCfg) -> arc::R<ActivityViewController>;
+    pub fn init_with_items_cfg(
+        self,
+        configuration: &ui::ActivityItemsCfg,
+    ) -> arc::R<ActivityViewController>;
 
     #[objc::init(initWithActivityItems:applicationActivities:)]
     pub fn init_with_items(

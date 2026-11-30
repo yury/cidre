@@ -64,3 +64,36 @@ impl Image {
         Self::alloc().init_with_data(data)
     }
 }
+
+/// Preparing for display
+impl Image {
+    /// The image decoded, ready to draw without decoding on the main thread. Call it off the
+    /// main thread; `None` if it cannot be decoded.
+    #[objc::msg_send(imageByPreparingForDisplay)]
+    #[objc::available(ios = 15.0, tvos = 15.0, watchos = 8.0, visionos = 1.0)]
+    pub fn prepared_for_display(&self) -> Option<arc::R<Self>>;
+
+    /// Decodes the image in the background and calls `handler` there with the result.
+    #[cfg(feature = "blocks")]
+    #[objc::msg_send(prepareForDisplayWithCompletionHandler:)]
+    #[objc::available(ios = 15.0, tvos = 15.0, watchos = 8.0, visionos = 1.0)]
+    pub fn prepare_for_display_ch(
+        &self,
+        handler: &mut crate::blocks::SendBlock<fn(image: Option<&Image>)>,
+    );
+
+    /// The image scaled to fit `size` and decoded: what a small view of a large picture
+    /// needs. Call it off the main thread.
+    #[objc::msg_send(imageByPreparingThumbnailOfSize:)]
+    #[objc::available(ios = 15.0, tvos = 15.0, watchos = 8.0, visionos = 1.0)]
+    pub fn prepared_thumbnail_of_size(&self, size: crate::cg::Size) -> Option<arc::R<Self>>;
+
+    #[cfg(feature = "blocks")]
+    #[objc::msg_send(prepareThumbnailOfSize:completionHandler:)]
+    #[objc::available(ios = 15.0, tvos = 15.0, watchos = 8.0, visionos = 1.0)]
+    pub fn prepare_thumbnail_of_size_ch(
+        &self,
+        size: crate::cg::Size,
+        handler: &mut crate::blocks::SendBlock<fn(image: Option<&Image>)>,
+    );
+}

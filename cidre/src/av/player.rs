@@ -302,6 +302,18 @@ impl Player {
         block: &mut blocks::SyncBlock<fn(time: cm::Time)>,
     ) -> arc::R<ns::Id>;
 
+    /// Calls `block` on `queue` (the main queue if `None`) each time playback passes one of
+    /// `times`, made with [`ns::Value::with_cm_time`]. Keep what it returns and hand it to
+    /// [`Self::remove_time_observer`]: an observer left behind is undefined behavior.
+    #[cfg(all(feature = "blocks", feature = "dispatch"))]
+    #[objc::msg_send(addBoundaryTimeObserverForTimes:queue:usingBlock:)]
+    pub fn add_boundary_time_observer_for_times(
+        &mut self,
+        times: &ns::Array<ns::Value>,
+        queue: Option<&dispatch::Queue>,
+        block: &mut blocks::SyncBlock<fn()>,
+    ) -> arc::R<ns::Id>;
+
     #[objc::msg_send(removeTimeObserver:)]
     pub fn remove_time_observer(&mut self, observer: &ns::Id);
 }

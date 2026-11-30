@@ -270,7 +270,6 @@ pub trait PlayerViewControllerDelegate: objc::Obj {
         player: &mut PlayerViewController,
         coordinator: &ui::TransitionCoordinator,
     );
-
 }
 
 define_obj_type!(
