@@ -14,6 +14,14 @@ pub use base::current_media_time;
 
 mod animation;
 pub use animation::Animation;
+pub use animation::AnimationGroup;
+pub use animation::BasicAnimation;
+pub use animation::FillMode;
+pub use animation::PropAnimation;
+pub use animation::SpringAnimation;
+pub use animation::Transition;
+pub use animation::TransitionSubtype;
+pub use animation::TransitionType;
 
 mod media_timing_function;
 pub use media_timing_function::MediaTimingFn;
