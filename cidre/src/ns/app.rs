@@ -197,6 +197,7 @@ pub use menu::MenuDelegate;
 pub use menu::MenuDelegateImpl;
 pub use menu::MenuItemValidation;
 pub use menu::MenuItemValidationImpl;
+pub use menu::MenuPresentationStyle;
 
 mod menu_item;
 pub use menu_item::MenuItem;

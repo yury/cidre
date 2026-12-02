@@ -17,6 +17,26 @@ pub trait ContextMenuInteractionDelegate: objc::Obj {
         interaction: &ContextMenuInteraction,
         location: crate::cg::Point,
     ) -> Option<crate::arc::R<crate::ui::ContextMenuCfg>>;
+
+    /// What lifts as the menu opens, rather than the interaction's whole view.
+    #[objc::optional]
+    #[objc::msg_send(contextMenuInteraction:configuration:highlightPreviewForItemWithIdentifier:)]
+    fn highlight_preview_for_item_with_id(
+        &mut self,
+        interaction: &ContextMenuInteraction,
+        cfg: &crate::ui::ContextMenuCfg,
+        id: &ns::Id,
+    ) -> Option<crate::arc::R<crate::ui::TargetedPreview>>;
+
+    /// Where the menu's preview lands as it closes.
+    #[objc::optional]
+    #[objc::msg_send(contextMenuInteraction:configuration:dismissalPreviewForItemWithIdentifier:)]
+    fn dismissal_preview_for_item_with_id(
+        &mut self,
+        interaction: &ContextMenuInteraction,
+        cfg: &crate::ui::ContextMenuCfg,
+        id: &ns::Id,
+    ) -> Option<crate::arc::R<crate::ui::TargetedPreview>>;
 }
 
 impl ContextMenuInteraction {

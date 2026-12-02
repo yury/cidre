@@ -37,7 +37,26 @@ define_obj_type!(
 
 impl MenuDelegate for AnyMenuDelegate {}
 
+/// How a menu lays out its items.
+#[doc(alias = "NSMenuPresentationStyle")]
+#[derive(Debug, Copy, Clone, Eq, PartialEq)]
+#[repr(isize)]
+pub enum MenuPresentationStyle {
+    /// A column of items.
+    Regular = 0,
+    /// A row of items, shown by their images, in the menu that has it as a submenu.
+    Palette = 1,
+}
+
 impl Menu {
+    #[objc::msg_send(presentationStyle)]
+    #[objc::available(macos = 14.0)]
+    pub fn presentation_style(&self) -> MenuPresentationStyle;
+
+    #[objc::msg_send(setPresentationStyle:)]
+    #[objc::available(macos = 14.0)]
+    pub fn set_presentation_style(&mut self, val: MenuPresentationStyle);
+
     #[objc::msg_send(popUpMenuPositioningItem:atLocation:inView:)]
     pub fn pop_up(
         &mut self,
