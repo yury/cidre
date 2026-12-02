@@ -1,6 +1,8 @@
 #[cfg(feature = "blocks")]
 use crate::blocks;
-use crate::{arc, at::audio, av, define_cls, define_obj_type, ns, objc, os};
+#[cfg(feature = "av")]
+use crate::av;
+use crate::{arc, at::audio, define_cls, define_obj_type, ns, objc, os};
 
 pub type AudioUnitStatus = os::Status;
 
@@ -179,9 +181,11 @@ impl AudioUnitBus {
     /// The audio format and channel layout of audio being transferred on the bus.
     ///
     /// Bridged to the v2 property kAudioUnitProperty_StreamFormat.
+    #[cfg(feature = "av")]
     #[objc::msg_send(format)]
     pub fn format(&self) -> arc::R<av::AudioFormat>;
 
+    #[cfg(feature = "av")]
     #[objc::msg_send(setFormat:error:)]
     pub unsafe fn set_format_err<'ear>(
         &mut self,
@@ -194,6 +198,7 @@ impl AudioUnitBus {
     /// Audio units can generally be expected to support AVAudioFormat's standard format
     /// (deinterleaved 32-bit float), at any sample rate. Channel counts can be more complex;
     /// see AUAudioUnit.channelCapabilities.
+    #[cfg(feature = "av")]
     pub fn set_format<'ear>(&mut self, val: &av::AudioFormat) -> ns::Result<'ear> {
         ns::if_false(|err| unsafe { self.set_format_err(val, err) })
     }
