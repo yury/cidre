@@ -14,7 +14,7 @@ pub trait ResponderStandardEditActions: objc::Obj {
 
     #[cfg(not(target_os = "watchos"))]
     #[objc::optional]
-    #[objc::msg_send(copy:)]
+    #[objc::msg_send(paste:)]
     fn paste(&mut self, sender: Option<&ns::Id>);
 
     #[cfg(not(target_os = "watchos"))]
@@ -184,6 +184,12 @@ impl ResponderStandardEditActions for Responder {}
 impl Responder {
     #[objc::msg_send(nextResponder)]
     pub fn next_responder(&self) -> Option<arc::R<Self>>;
+
+    #[objc::msg_send(undoManager)]
+    pub fn undo_manager(&self) -> Option<arc::R<ns::UndoManager>>;
+
+    #[objc::msg_send(canPerformAction:withSender:)]
+    pub fn can_perform_action(&self, action: &objc::Sel, sender: Option<&ns::Id>) -> bool;
 
     #[objc::msg_send(canBecomeFirstResponder)]
     pub fn can_become_first_responder(&self) -> bool;

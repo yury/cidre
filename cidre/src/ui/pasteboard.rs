@@ -20,6 +20,10 @@ define_obj_type!(
 
 impl Pasteboard {
     #[cfg(not(any(target_os = "watchos", target_os = "tvos")))]
+    #[objc::msg_send(itemProviders)]
+    pub fn item_providers(&self) -> arc::R<ns::Array<ns::ItemProvider>>;
+
+    #[cfg(not(any(target_os = "watchos", target_os = "tvos")))]
     #[objc::msg_send(setItemProviders:localOnly:expirationDate:)]
     pub fn set_item_providers(
         &mut self,

@@ -56,9 +56,27 @@ impl Menu {
     #[objc::msg_send(options)]
     pub fn opts(&self) -> MenuOpts;
 
+    #[objc::msg_send(preferredElementSize)]
+    pub fn preferred_element_size(&self) -> MenuElementSize;
+
+    #[objc::msg_send(setPreferredElementSize:)]
+    pub fn set_preferred_element_size(&mut self, val: MenuElementSize);
+
     #[objc::msg_send(children)]
     pub fn children(&self) -> arc::R<ns::Array<ui::MenuElement>>;
 
     #[objc::msg_send(menuByReplacingChildren:)]
     pub fn by_replacing_children(&self, children: &ns::Array<ui::MenuElement>) -> arc::R<Self>;
+}
+
+/// How a menu lays its elements out: in a row of symbols, a row of symbols with titles, or
+/// a row each.
+#[doc(alias = "UIMenuElementSize")]
+#[derive(Debug, Copy, Clone, Eq, PartialEq)]
+#[repr(isize)]
+pub enum MenuElementSize {
+    Small = 0,
+    Medium = 1,
+    Large = 2,
+    Automatic = -1,
 }

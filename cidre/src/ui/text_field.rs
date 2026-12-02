@@ -141,3 +141,17 @@ impl ui::View {
     #[objc::msg_send(endEditing:)]
     pub fn end_editing(&mut self, force: bool) -> bool;
 }
+
+pub mod notifications {
+    use crate::ns;
+
+    /// Posted as the text field stops being edited; the object is the text field.
+    #[doc(alias = "UITextFieldTextDidEndEditingNotification")]
+    pub fn text_did_end_editing() -> &'static ns::NotificationName {
+        unsafe { UITextFieldTextDidEndEditingNotification }
+    }
+
+    unsafe extern "C" {
+        static UITextFieldTextDidEndEditingNotification: &'static ns::NotificationName;
+    }
+}

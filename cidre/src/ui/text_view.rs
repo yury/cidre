@@ -100,7 +100,14 @@ pub mod notifications {
         unsafe { UITextViewTextDidChangeNotification }
     }
 
+    /// Posted as the text view stops being edited; the object is the text view.
+    #[doc(alias = "UITextViewTextDidEndEditingNotification")]
+    pub fn text_did_end_editing() -> &'static ns::NotificationName {
+        unsafe { UITextViewTextDidEndEditingNotification }
+    }
+
     unsafe extern "C" {
+        static UITextViewTextDidEndEditingNotification: &'static ns::NotificationName;
         static UITextViewTextDidChangeNotification: &'static ns::NotificationName;
     }
 }

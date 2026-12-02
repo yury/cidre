@@ -104,6 +104,9 @@ pub use url_cache::CachedUrlResponse;
 pub use url_cache::StoragePolicy as UrlCacheStoragePolicy;
 pub use url_cache::UrlCache;
 
+mod undo_manager;
+pub use undo_manager::UndoManager;
+
 mod user_activity;
 pub use user_activity::UserActivity;
 pub use user_activity::UserActivityDelegate;

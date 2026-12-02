@@ -121,6 +121,7 @@ pub use text_field::AnyTextFieldDelegate;
 pub use text_field::TextField;
 pub use text_field::TextFieldDelegate;
 pub use text_field::TextFieldDelegateImpl;
+pub use text_field::notifications as text_field_notifications;
 
 mod text_input;
 pub use text_input::KeyInput;
@@ -855,6 +856,7 @@ pub use action::Action;
 
 mod menu;
 pub use menu::Menu;
+pub use menu::MenuElementSize;
 pub use menu::MenuOpts;
 
 mod deferred_menu_element;

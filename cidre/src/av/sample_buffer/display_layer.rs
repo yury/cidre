@@ -44,4 +44,3 @@ impl DisplayLayer {
     #[objc::msg_send(sampleBufferRenderer)]
     pub fn sample_buf_renderer(&self) -> arc::R<av::SampleBufVideoRenderer>;
 }
-

@@ -115,6 +115,9 @@ mod tests {
         let secs = 1_791_964_800;
         let local = Tm::local(secs).unwrap();
         let utc = Tm::utc(secs + local.gmtoff as i64).unwrap();
-        assert_eq!((local.hour, local.min, local.mday), (utc.hour, utc.min, utc.mday));
+        assert_eq!(
+            (local.hour, local.min, local.mday),
+            (utc.hour, utc.min, utc.mday)
+        );
     }
 }
