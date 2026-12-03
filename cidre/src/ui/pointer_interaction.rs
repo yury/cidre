@@ -20,6 +20,47 @@ impl PointerRegion {
 }
 
 define_obj_type!(
+    /// Where the pointer is, as the delegate is asked for the region there.
+    #[doc(alias = "UIPointerRegionRequest")]
+    pub PointerRegionRequest(ns::Id)
+);
+
+impl PointerRegionRequest {
+    /// In the interaction's view's coordinates.
+    #[objc::msg_send(location)]
+    pub fn location(&self) -> cg::Point;
+
+    #[objc::msg_send(modifiers)]
+    pub fn modifiers(&self) -> ui::KeyModFlags;
+}
+
+/// Where an accessory sits about the pointer: `offset` points from its centre, `angle`
+/// radians clockwise from the top.
+#[doc(alias = "UIPointerAccessoryPosition")]
+#[derive(Debug, Copy, Clone, PartialEq)]
+#[repr(C)]
+pub struct PointerAccessoryPosition {
+    pub offset: cg::Float,
+    pub angle: cg::Float,
+}
+
+define_obj_type!(
+    /// A small shape beside the pointer: an arrow says which way a drag from here goes.
+    #[doc(alias = "UIPointerAccessory")]
+    pub PointerAccessory(ns::Id),
+    sym UIPointerAccessory
+);
+
+impl PointerAccessory {
+    /// An arrow at `position`, pointing away from the pointer.
+    #[objc::msg_send(arrowAccessoryWithPosition:)]
+    pub fn arrow(position: PointerAccessoryPosition) -> arc::R<Self>;
+
+    #[objc::msg_send(position)]
+    pub fn position(&self) -> PointerAccessoryPosition;
+}
+
+define_obj_type!(
     /// What the pointer does to the view under it: one of the kinds below.
     #[doc(alias = "UIPointerEffect")]
     pub PointerEffect(ns::Id),
@@ -121,6 +162,13 @@ impl PointerStyle {
     #[objc::msg_send(styleWithShape:constrainedAxes:)]
     pub fn with_shape_constrained_axes(shape: &PointerShape, axes: ui::Axis) -> arc::R<Self>;
 
+    #[objc::msg_send(accessories)]
+    pub fn accessories(&self) -> arc::R<ns::Array<PointerAccessory>>;
+
+    /// Up to four, shown about the pointer in this style.
+    #[objc::msg_send(setAccessories:)]
+    pub fn set_accessories(&mut self, val: &ns::Array<PointerAccessory>);
+
     #[objc::msg_send(hiddenPointerStyle)]
     pub fn hidden() -> arc::R<Self>;
 
@@ -167,6 +215,17 @@ impl PointerInteraction {
 
 #[objc::protocol(UIPointerInteractionDelegate)]
 pub trait PointerInteractionDelegate: objc::Obj {
+    /// The region under the pointer as it moves over the view: `default_region` is the
+    /// whole view, `None` leaves the pointer alone there.
+    #[objc::optional]
+    #[objc::msg_send(pointerInteraction:regionForRequest:defaultRegion:)]
+    fn pointer_interaction_region_for_request(
+        &mut self,
+        interaction: &mut PointerInteraction,
+        request: &PointerRegionRequest,
+        default_region: &PointerRegion,
+    ) -> Option<arc::R<PointerRegion>>;
+
     /// The style for `region`; `None` leaves the system's pointer.
     #[objc::optional]
     #[objc::msg_send(pointerInteraction:styleForRegion:)]

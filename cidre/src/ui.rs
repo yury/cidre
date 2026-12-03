@@ -554,7 +554,10 @@ pub use pointer_interaction::PointerInteraction;
 pub use pointer_interaction::PointerInteractionDelegate;
 pub use pointer_interaction::PointerInteractionDelegateImpl;
 pub use pointer_interaction::PointerLiftEffect;
+pub use pointer_interaction::PointerAccessory;
+pub use pointer_interaction::PointerAccessoryPosition;
 pub use pointer_interaction::PointerRegion;
+pub use pointer_interaction::PointerRegionRequest;
 pub use pointer_interaction::PointerShape;
 pub use pointer_interaction::PointerStyle;
 
