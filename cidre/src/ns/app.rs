@@ -1,5 +1,7 @@
 mod cursor;
 pub use cursor::Cursor;
+pub use cursor::CursorFrameResizeDirections;
+pub use cursor::CursorFrameResizePosition;
 
 mod accessibility;
 pub use accessibility::{
