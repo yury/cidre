@@ -158,6 +158,11 @@ impl Window {
     #[objc::msg_send(firstResponder)]
     pub fn first_responder(&self) -> Option<arc::R<ns::Responder>>;
 
+    /// The pointer's place now, in the window's coordinates, whatever event is being
+    /// handled.
+    #[objc::msg_send(mouseLocationOutsideOfEventStream)]
+    pub fn mouse_location_outside_of_event_stream(&self) -> ns::Point;
+
     /// Makes `responder` the first responder; `None` makes the window itself first
     /// responder. Returns whether the change was accepted.
     #[objc::msg_send(makeFirstResponder:)]
