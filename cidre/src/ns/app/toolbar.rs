@@ -123,11 +123,11 @@ impl Toolbar {
 
     #[objc::msg_send(centeredItemIdentifiers)]
     #[objc::available(macos = 13.0)]
-    pub fn centered_item_ids(&self) -> arc::R<ns::Array<ns::ToolbarItemId>>;
+    pub fn centered_item_ids(&self) -> arc::R<ns::Set<ns::ToolbarItemId>>;
 
     #[objc::msg_send(setCenteredItemIdentifiers:)]
     #[objc::available(macos = 13.0)]
-    pub fn set_centered_item_ids(&mut self, val: &ns::Array<ns::ToolbarItemId>);
+    pub fn set_centered_item_ids(&mut self, val: &ns::Set<ns::ToolbarItemId>);
 
     #[objc::msg_send(autosavesConfiguration)]
     pub fn autosaves_cfg(&self) -> bool;
