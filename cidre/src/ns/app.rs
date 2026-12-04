@@ -373,6 +373,7 @@ mod view;
 pub use view::AutoresizingMaskOpts;
 pub use view::FocusRingType;
 pub use view::View;
+pub use view::ViewLayerContentsPlacement;
 pub use view::notifications as view_notifications;
 
 pub mod toolbar;

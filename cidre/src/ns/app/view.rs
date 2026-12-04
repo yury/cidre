@@ -2,6 +2,24 @@
 use crate::ca;
 use crate::{arc, cg, define_obj_type, define_opts, ns, objc};
 
+#[doc(alias = "NSViewLayerContentsPlacement")]
+#[derive(Debug, Copy, Clone, Eq, PartialEq)]
+#[repr(isize)]
+pub enum ViewLayerContentsPlacement {
+    ScaleAxesIndependently = 0,
+    ScaleProportionallyToFit = 1,
+    ScaleProportionallyToFill = 2,
+    Center = 3,
+    Top = 4,
+    TopRight = 5,
+    Right = 6,
+    BottomRight = 7,
+    Bottom = 8,
+    BottomLeft = 9,
+    Left = 10,
+    TopLeft = 11,
+}
+
 define_opts!(
     #[doc(alias = "NSAutoresizingMaskOptions")]
     pub AutoresizingMaskOpts(usize)
@@ -148,6 +166,13 @@ impl View {
     #[cfg(feature = "ca")]
     #[objc::msg_send(setLayer:)]
     pub fn set_layer(&mut self, val: Option<&ca::Layer>);
+
+    /// How the layer's contents are placed while its size differs from theirs.
+    #[objc::msg_send(layerContentsPlacement)]
+    pub fn layer_contents_placement(&self) -> ViewLayerContentsPlacement;
+
+    #[objc::msg_send(setLayerContentsPlacement:)]
+    pub fn set_layer_contents_placement(&mut self, val: ViewLayerContentsPlacement);
 
     #[objc::msg_send(wantsLayer)]
     pub fn wants_layer(&self) -> bool;
