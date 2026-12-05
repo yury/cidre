@@ -1,4 +1,4 @@
-use crate::{arc, define_obj_type, ns, objc};
+use crate::{arc, cg, define_obj_type, ns, objc, ui};
 
 define_obj_type!(
     /// Haptics for a value clicking into place, as a picker's wheel or a snap does.
@@ -79,4 +79,30 @@ impl NotificationFeedbackGenerator {
 
     #[objc::msg_send(notificationOccurred:)]
     pub fn notification_occurred(&self, ty: NotificationFeedbackType);
+}
+
+define_obj_type!(
+    /// Haptics for drawing on a canvas: what is moved lining up with a guide, a path closing.
+    /// An Apple Pencil Pro plays them in the hand.
+    #[doc(alias = "UICanvasFeedbackGenerator")]
+    pub CanvasFeedbackGenerator(ns::Id),
+    sym UICanvasFeedbackGenerator
+);
+
+impl CanvasFeedbackGenerator {
+    /// A generator attached to `view`: its feedback's locations are in that view.
+    #[objc::msg_send(feedbackGeneratorForView:)]
+    pub fn with_view(view: &ui::View) -> arc::R<Self>;
+
+    /// Wakes the Taptic Engine, so the next feedback plays without delay.
+    #[objc::msg_send(prepare)]
+    pub fn prepare(&self);
+
+    /// What is dragged lined up with a guide or a ruler, or clicked into a step.
+    #[objc::msg_send(alignmentOccurredAtLocation:)]
+    pub fn alignment_occurred_at(&self, location: cg::Point);
+
+    /// A drawn path closed, or a shape was recognized.
+    #[objc::msg_send(pathCompletedAtLocation:)]
+    pub fn path_completed_at(&self, location: cg::Point);
 }

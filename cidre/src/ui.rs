@@ -307,6 +307,7 @@ pub use drop_interaction::DropOperation;
 pub use drop_interaction::DropProposal;
 
 mod feedback_generator;
+pub use feedback_generator::CanvasFeedbackGenerator;
 pub use feedback_generator::ImpactFeedbackGenerator;
 pub use feedback_generator::ImpactFeedbackStyle;
 pub use feedback_generator::NotificationFeedbackGenerator;
