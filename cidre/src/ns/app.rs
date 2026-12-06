@@ -47,6 +47,14 @@ pub use stack_view::UiLayoutOrientation;
 mod switch;
 pub use switch::Switch;
 
+mod page_controller;
+pub use page_controller::AnyPageControllerDelegate;
+pub use page_controller::PageController;
+pub use page_controller::PageControllerDelegate;
+pub use page_controller::PageControllerDelegateImpl;
+pub use page_controller::PageControllerObjId;
+pub use page_controller::PageControllerTransitionStyle;
+
 mod popover;
 pub use popover::Popover;
 pub use popover::PopoverBehavior;
