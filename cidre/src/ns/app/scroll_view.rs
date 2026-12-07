@@ -130,4 +130,44 @@ impl ScrollView {
 
     #[objc::msg_send(setVerticalScrollElasticity:)]
     pub fn set_vertical_scroll_elasticity(&mut self, val: ns::ScrollElasticity);
+
+    /// Whether a gesture scrolls along the axis it mostly moves along only.
+    #[objc::msg_send(usesPredominantAxisScrolling)]
+    pub fn uses_predominant_axis_scrolling(&self) -> bool;
+
+    #[objc::msg_send(setUsesPredominantAxisScrolling:)]
+    pub fn set_uses_predominant_axis_scrolling(&mut self, val: bool);
+
+    /// Brings the scrollers, and what else follows the scroll position, in line with
+    /// the clip view, after its bounds were set directly.
+    #[objc::msg_send(reflectScrolledClipView:)]
+    pub fn reflect_scrolled_clip_view(&mut self, clip_view: &ns::View);
+}
+
+pub mod notifications {
+    use crate::ns::NotificationName;
+
+    /// Posted as a user-driven scroll starts: a gesture, or a drag of a scroller.
+    #[doc(alias = "NSScrollViewWillStartLiveScrollNotification")]
+    pub fn will_start_live_scroll() -> &'static NotificationName {
+        unsafe { NSScrollViewWillStartLiveScrollNotification }
+    }
+
+    /// Posted as the scroll position changes during a user-driven scroll.
+    #[doc(alias = "NSScrollViewDidLiveScrollNotification")]
+    pub fn did_live_scroll() -> &'static NotificationName {
+        unsafe { NSScrollViewDidLiveScrollNotification }
+    }
+
+    /// Posted as a user-driven scroll ends, its momentum over.
+    #[doc(alias = "NSScrollViewDidEndLiveScrollNotification")]
+    pub fn did_end_live_scroll() -> &'static NotificationName {
+        unsafe { NSScrollViewDidEndLiveScrollNotification }
+    }
+
+    unsafe extern "C" {
+        static NSScrollViewWillStartLiveScrollNotification: &'static NotificationName;
+        static NSScrollViewDidLiveScrollNotification: &'static NotificationName;
+        static NSScrollViewDidEndLiveScrollNotification: &'static NotificationName;
+    }
 }

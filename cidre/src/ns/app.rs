@@ -450,6 +450,7 @@ mod scroll_view;
 pub use scroll_view::BorderType;
 pub use scroll_view::ScrollElasticity;
 pub use scroll_view::ScrollView;
+pub use scroll_view::notifications as scroll_view_notifications;
 mod table_column;
 
 mod table_cell_view;
