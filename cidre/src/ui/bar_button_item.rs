@@ -185,6 +185,12 @@ impl BarButtonItem {
     #[objc::msg_send(setEnabled:)]
     pub fn set_enabled(&mut self, val: bool);
 
+    #[objc::msg_send(isHidden)]
+    pub fn is_hidden(&self) -> bool;
+
+    #[objc::msg_send(setHidden:)]
+    pub fn set_hidden(&mut self, val: bool);
+
     /// Whether the item shows its selected state, as a toggle that is on.
     #[objc::msg_send(isSelected)]
     pub fn is_selected(&self) -> bool;
