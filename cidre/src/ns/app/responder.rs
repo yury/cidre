@@ -20,6 +20,15 @@ impl Responder {
     #[objc::msg_send(scrollWheel:)]
     pub fn scroll_wheel(&mut self, event: &ns::Event);
 
+    /// Whether the responder tracks swipes along `axis` from scroll events: a scroll
+    /// view under it then passes those it does not scroll by up the chain, rather than
+    /// keeping them for its bounce. `false` by default.
+    #[objc::msg_send(wantsScrollEventsForSwipeTrackingOnAxis:)]
+    pub fn wants_scroll_events_for_swipe_tracking_on_axis(
+        &self,
+        axis: ns::EventGestureAxis,
+    ) -> bool;
+
     /// Sends `action` to the first responder in the chain from this one
     /// that responds to it; whether one did.
     #[objc::msg_send(tryToPerform:with:)]
