@@ -47,6 +47,11 @@ pub use stack_view::UiLayoutOrientation;
 mod switch;
 pub use switch::Switch;
 
+mod tab_view_controller;
+pub use tab_view_controller::TabViewController;
+pub use tab_view_controller::TabViewControllerTabStyle;
+pub use tab_view_controller::TabViewItem;
+
 mod page_controller;
 pub use page_controller::AnyPageControllerDelegate;
 pub use page_controller::PageController;
@@ -390,6 +395,7 @@ pub use toolbar::ToolbarDelegate;
 pub use toolbar::ToolbarDelegateImpl;
 pub use toolbar::ToolbarDisplayMode;
 pub use toolbar::ToolbarId;
+pub use toolbar::AnyToolbarDelegate;
 pub use toolbar::ToolbarItemId;
 
 pub mod toolbar_item;
