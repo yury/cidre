@@ -47,6 +47,10 @@ impl ContentUnavailableCfg {
     #[objc::available(ios = 17.0, tvos = 17.0)]
     pub fn text_props(&self) -> arc::R<ui::ContentUnavailableTextProps>;
 
+    #[objc::msg_send(imageProperties)]
+    #[objc::available(ios = 17.0, tvos = 17.0)]
+    pub fn image_props(&self) -> arc::R<ContentUnavailableImageProps>;
+
     #[objc::msg_send(secondaryTextProperties)]
     #[objc::available(ios = 17.0, tvos = 17.0)]
     pub fn secondary_text_props(&self) -> arc::R<ui::ContentUnavailableTextProps>;
@@ -85,6 +89,21 @@ impl ContentUnavailableButtonProps {
     #[objc::msg_send(setPrimaryAction:)]
     #[objc::available(ios = 17.0, tvos = 17.0)]
     pub fn set_primary_action(&mut self, val: Option<&ui::Action>);
+}
+
+define_obj_type!(
+    #[doc(alias = "UIContentUnavailableImageProperties")]
+    pub ContentUnavailableImageProps(ns::Id)
+);
+
+impl ContentUnavailableImageProps {
+    #[objc::msg_send(tintColor)]
+    #[objc::available(ios = 17.0, tvos = 17.0)]
+    pub fn tint_color(&self) -> Option<arc::R<ui::Color>>;
+
+    #[objc::msg_send(setTintColor:)]
+    #[objc::available(ios = 17.0, tvos = 17.0)]
+    pub fn set_tint_color(&mut self, val: Option<&ui::Color>);
 }
 
 unsafe extern "C" {

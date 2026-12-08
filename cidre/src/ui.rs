@@ -798,6 +798,7 @@ pub use configuration_state::AnyConfigurationState;
 mod content_unavailable_configuration;
 pub use content_unavailable_configuration::{
     ContentUnavailableAlignment, ContentUnavailableButtonProps, ContentUnavailableCfg,
+    ContentUnavailableImageProps,
 };
 mod content_unavailable_text_properties;
 pub use content_unavailable_text_properties::ContentUnavailableTextProps;
