@@ -59,7 +59,7 @@ impl TrackReport {
     pub fn duration(&self) -> cm::Time;
 
     #[objc::msg_send(firstVideoSampleInformation)]
-    pub fn first_sample_info(&self) -> &SampleInfo;
+    pub fn first_video_sample_info(&self) -> Option<arc::R<SampleInfo>>;
 }
 
 define_obj_type!(
