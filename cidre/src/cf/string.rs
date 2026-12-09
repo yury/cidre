@@ -63,6 +63,25 @@ impl CompareFlags {
     pub const FORCED_ORDERING: Self = Self(OptionFlags(512));
 }
 
+/// Unicode normalization forms as described in <http://www.unicode.org/reports/tr15/>
+#[doc(alias = "CFStringNormalizationForm")]
+#[derive(Debug, Copy, Clone, Eq, PartialEq, Hash)]
+#[repr(isize)]
+pub enum NormalizationForm {
+    /// Canonical Decomposition
+    #[doc(alias = "kCFStringNormalizationFormD")]
+    D = 0,
+    /// Compatibility Decomposition
+    #[doc(alias = "kCFStringNormalizationFormKD")]
+    Kd,
+    /// Canonical Decomposition followed by Canonical Composition
+    #[doc(alias = "kCFStringNormalizationFormC")]
+    C,
+    /// Compatibility Decomposition followed by Canonical Composition
+    #[doc(alias = "kCFStringNormalizationFormKC")]
+    Kc,
+}
+
 // https://github.com/apportable/Foundation/blob/master/System/CoreFoundation/src/CFString.c
 
 define_cf_type!(
@@ -428,6 +447,23 @@ impl StringMut {
         unsafe { CFStringTrimWhitespace(self) }
     }
 
+    /// Normalizes the string into the specified form as described in Unicode Technical Report #15.
+    #[doc(alias = "CFStringNormalize")]
+    #[inline]
+    pub fn normalize(&mut self, form: NormalizationForm) {
+        unsafe { CFStringNormalize(self, form) }
+    }
+
+    /// Folds the string into the form specified by the flags: character foldings are operations
+    /// that convert any of a set of characters sharing similar semantics into a single
+    /// representative from that set. Only `CASE_INSENSITIVE`, `DIACRITIC_INSENITIVE` and
+    /// `WIDTH_INSENSITIVE` are meaningful here.
+    #[doc(alias = "CFStringFold")]
+    #[inline]
+    pub fn fold(&mut self, flags: CompareFlags, locale: Option<&cf::Locale>) {
+        unsafe { CFStringFold(self, flags, locale) }
+    }
+
     #[doc(alias = "CFStringCreateMutable")]
     #[inline]
     pub fn create_in(max_length: Index, alloc: Option<&cf::Allocator>) -> Option<arc::R<Self>> {
@@ -458,6 +494,8 @@ unsafe extern "C-unwind" {
     fn CFStringAppend(the_string: &mut StringMut, appended_string: &String);
     fn CFStringTrim(the_string: &mut StringMut, trim_string: &String);
     fn CFStringTrimWhitespace(the_string: &mut StringMut);
+    fn CFStringNormalize(the_string: &mut StringMut, form: NormalizationForm);
+    fn CFStringFold(the_string: &mut StringMut, flags: CompareFlags, locale: Option<&cf::Locale>);
 
     fn CFStringCreateWithBytesNoCopy(
         alloc: Option<&cf::Allocator>,
@@ -625,5 +663,19 @@ mod tests {
         s.show_str();
 
         assert_eq!(s, "nice");
+    }
+}
+
+#[cfg(test)]
+mod normalize_tests {
+    use crate::cf;
+
+    #[test]
+    fn normalize_and_fold() {
+        let mut s = cf::String::from_str("ＡÉ ﬁ").copy_mut(0);
+        s.normalize(cf::StringNormalizationForm::Kc);
+        assert_eq!(s.to_string(), "AÉ fi");
+        s.fold(cf::StringCompareFlags::CASE_INSENSITIVE, None);
+        assert_eq!(s.to_string(), "aé fi");
     }
 }

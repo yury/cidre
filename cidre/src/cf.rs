@@ -31,9 +31,14 @@ pub use number::NumberType;
 pub mod string;
 pub use string::CompareFlags as StringCompareFlags;
 pub use string::Encoding as StringEncoding;
+pub use string::NormalizationForm as StringNormalizationForm;
 pub use string::String;
 pub use string::StringMut;
 pub use string::str;
+
+mod character_set;
+pub use character_set::CharSet;
+pub use character_set::CharSetPredefinedSet;
 
 pub mod array;
 pub use array::Array;
