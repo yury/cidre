@@ -33,4 +33,17 @@ impl ModelCfg {
 
     #[objc::msg_send(setComputeUnits:)]
     pub fn set_compute_units(&mut self, val: ComputeUnits);
+
+    /// Function name that `ml::Model` will use.
+    ///
+    /// Some model types (e.g. ML Program) support multiple functions in a model asset,
+    /// where each `ml::Model` instance is associated with a particular function.
+    /// `None` is the default function.
+    #[objc::msg_send(functionName)]
+    #[api::available(macos = 15.0, ios = 18.0, watchos = 11.0, tvos = 18.0, visionos = 2.0)]
+    pub fn fn_name(&self) -> Option<arc::R<ns::String>>;
+
+    #[objc::msg_send(setFunctionName:)]
+    #[api::available(macos = 15.0, ios = 18.0, watchos = 11.0, tvos = 18.0, visionos = 2.0)]
+    pub fn set_fn_name(&mut self, val: Option<&ns::String>);
 }
