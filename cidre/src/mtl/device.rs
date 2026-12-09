@@ -358,6 +358,22 @@ impl Device {
         opts: mtl::ResOpts,
     ) -> Option<arc::R<Buf>>;
 
+    /// Wraps existing memory in a buffer, without copying it.
+    ///
+    /// # Safety
+    ///
+    /// `bytes` must be page-aligned memory of `len` bytes (a multiple of the page size), allocated with
+    /// `vm_allocate` or `mmap`, and must stay valid until the buffer is gone; `deallocator`, if given,
+    /// is called then.
+    #[objc::msg_send(newBufferWithBytesNoCopy:length:options:deallocator:)]
+    pub unsafe fn new_buf_with_bytes_no_copy(
+        &self,
+        bytes: *mut std::ffi::c_void,
+        len: usize,
+        opts: mtl::ResOpts,
+        deallocator: Option<&mut blocks::EscBlock<fn(bytes: *mut std::ffi::c_void, len: usize)>>,
+    ) -> Option<arc::R<Buf>>;
+
     #[inline]
     pub fn new_buf_with_slice<T: Sized>(
         &self,

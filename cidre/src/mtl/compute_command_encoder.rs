@@ -121,6 +121,24 @@ impl ComputeCmdEncoder {
         threads_per_threadgroup: mtl::Size,
     );
 
+    /// Dispatches thread groups whose counts the GPU reads from a buffer when it executes the command.
+    ///
+    /// # Arguments
+    ///
+    /// * `indirect_buf` - A buffer with a `MTLDispatchThreadgroupsIndirectArguments` (three `u32`).
+    /// * `indirect_buf_offset` - Where the arguments begin, in bytes; a multiple of 4.
+    #[objc::msg_send(dispatchThreadgroupsWithIndirectBuffer:indirectBufferOffset:threadsPerThreadgroup:)]
+    pub fn dispatch_threadgroups_indirect_buf(
+        &mut self,
+        indirect_buf: &mtl::Buf,
+        indirect_buf_offset: usize,
+        threads_per_threadgroup: mtl::Size,
+    );
+
+    /// Sets the size, in bytes, of a block of threadgroup memory. Must be a multiple of 16.
+    #[objc::msg_send(setThreadgroupMemoryLength:atIndex:)]
+    pub fn set_threadgroup_mem_len(&mut self, len: usize, index: usize);
+
     /// Sets the size, in pixels, of the imageblock.
     ///
     /// You use tile memory for both imageblocks and threadgroups.
