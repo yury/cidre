@@ -184,6 +184,10 @@ pub mod vdsp;
 #[cfg(feature = "vdsp")]
 pub mod vimage;
 
+/// Basic Neural Network Subroutines
+#[cfg(feature = "bnns")]
+pub mod bnns;
+
 #[cfg(feature = "cblas")]
 mod cblas_new;
 #[cfg(feature = "cblas")]

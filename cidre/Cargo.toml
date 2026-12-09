@@ -84,6 +84,7 @@ full = [
   "xpc",
   "vdsp",
   "cblas",
+  "bnns",
   "vimage",
   "swift",
 
@@ -144,6 +145,7 @@ sec = ["cf", "dispatch", "ns"]
 vn = ["blocks", "cm", "cv", "ns"]
 vdsp = ["cg"]
 cblas = []
+bnns = []
 vimage = []
 nw = ["ns", "dispatch", "blocks"]
 notify = []
