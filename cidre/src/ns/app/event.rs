@@ -709,19 +709,27 @@ impl Event {
         Self::add_global_monitor_for_events_matching_mask_handler(mask, &mut block)
     }
 
+    /// The handler returns the event to dispatch: the one it was given, another, or `None` to
+    /// stop it.
     #[cfg(feature = "blocks")]
     #[objc::msg_send(addLocalMonitorForEventsMatchingMask:handler:)]
     pub fn add_local_monitor_for_events_matching_mask_handler(
         mask: EventMask,
-        handler: &mut blocks::EscBlock<fn(event: &ns::Event)>,
+        handler: &mut blocks::EscBlock<fn(event: &ns::Event) -> Option<arc::Rar<ns::Event>>>,
     ) -> Option<arc::R<ns::Id>>;
 
+    /// The handler returns the event to dispatch: the one it was given (retained), another, or
+    /// `None` to stop it.
     #[cfg(feature = "blocks")]
     pub fn add_local_monitor_for_events_matching_mask(
         mask: EventMask,
-        handler: impl FnMut(&ns::Event) + 'static,
+        mut handler: impl FnMut(&ns::Event) -> Option<arc::R<ns::Event>> + 'static,
     ) -> Option<arc::R<ns::Id>> {
-        let mut block = blocks::EscBlock::new1(handler);
+        let mut block = blocks::EscBlock::new1(
+            move |event: &ns::Event| -> Option<arc::Rar<ns::Event>> {
+                handler(event).map(|event| unsafe { event.return_ar() })
+            },
+        );
         Self::add_local_monitor_for_events_matching_mask_handler(mask, &mut block)
     }
 
