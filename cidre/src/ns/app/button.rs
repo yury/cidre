@@ -106,6 +106,14 @@ impl Button {
     #[objc::msg_send(setBezelStyle:)]
     pub fn set_bezel_style(&mut self, val: ns::BezelStyle);
 
+    #[objc::msg_send(borderShape)]
+    #[objc::available(macos = 26.0)]
+    pub fn border_shape(&self) -> ns::ControlBorderShape;
+
+    #[objc::msg_send(setBorderShape:)]
+    #[objc::available(macos = 26.0)]
+    pub fn set_border_shape(&mut self, val: ns::ControlBorderShape);
+
     #[objc::msg_send(isBordered)]
     pub fn is_bordered(&self) -> bool;
 
