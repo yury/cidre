@@ -68,8 +68,10 @@ impl Font {
     #[objc::msg_send(controlContentFontOfSize:)]
     pub fn control_content_font(size: cg::Float) -> arc::R<Self>;
 
-    // #[objc::msg_send(systemFontOfSize:weight:)]
-    // pub fn sys_font_weight(size: cg::Float, weight: ns::Fon) -> arc::R<Self>;
+    /// The system font at `size` in `weight` (an `NSFontWeight`: 0 regular, 0.23 medium,
+    /// 0.3 semibold, 0.4 bold).
+    #[objc::msg_send(systemFontOfSize:weight:)]
+    pub fn sys_font_weight(size: cg::Float, weight: cg::Float) -> arc::R<Self>;
 
     /// The system font for `style`, sized for the current content size category.
     #[objc::msg_send(preferredFontForTextStyle:options:)]
