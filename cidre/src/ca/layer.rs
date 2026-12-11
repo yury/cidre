@@ -28,6 +28,18 @@ define_obj_type!(
     pub ToneMapMode(ns::String)
 );
 
+impl CornerCurve {
+    #[doc(alias = "kCACornerCurveCircular")]
+    pub fn circular() -> &'static Self {
+        unsafe { kCACornerCurveCircular }
+    }
+
+    #[doc(alias = "kCACornerCurveContinuous")]
+    pub fn continuous() -> &'static Self {
+        unsafe { kCACornerCurveContinuous }
+    }
+}
+
 impl ContentsGravity {
     #[doc(alias = "kCAGravityResizeAspectFill")]
     pub fn resize_aspect_fill() -> &'static Self {
@@ -198,6 +210,13 @@ impl Layer {
 
     #[objc::msg_send(setCornerRadius:)]
     pub fn set_corner_radius(&mut self, val: cg::Float);
+
+    /// The curve of the rounded corners. Defaults to circular.
+    #[objc::msg_send(cornerCurve)]
+    pub fn corner_curve(&self) -> arc::R<CornerCurve>;
+
+    #[objc::msg_send(setCornerCurve:)]
+    pub fn set_corner_curve(&mut self, val: &CornerCurve);
 
     /// When true, sublayers are clipped to the layer's bounds. Default is false.
     #[objc::msg_send(masksToBounds)]
@@ -480,6 +499,8 @@ impl LayerDelegate for AnyLayerDelegate {}
 #[api::weak]
 unsafe extern "C" {
     static kCAGravityResizeAspectFill: &'static ContentsGravity;
+    static kCACornerCurveCircular: &'static CornerCurve;
+    static kCACornerCurveContinuous: &'static CornerCurve;
     #[api::available(
         macos = 15.0,
         maccatalyst = 18.0,
