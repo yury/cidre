@@ -140,6 +140,7 @@ pub use color::Color;
 pub use color::ColorSysEffect;
 
 mod control;
+pub use control::BorderShape as ControlBorderShape;
 pub use control::Control;
 pub use control::notifications as control_notifications;
 

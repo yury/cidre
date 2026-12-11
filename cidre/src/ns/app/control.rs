@@ -200,3 +200,15 @@ pub mod notifications {
         static NSControlTextDidChangeNotification: &'static ns::NotificationName;
     }
 }
+
+/// The shape of a control's border.
+#[doc(alias = "NSControlBorderShape")]
+#[derive(Debug, Copy, Clone, Eq, PartialEq)]
+#[repr(isize)]
+pub enum BorderShape {
+    /// The control resolves this to a shape for its size and context.
+    Automatic,
+    Capsule,
+    RoundedRect,
+    Circle,
+}
