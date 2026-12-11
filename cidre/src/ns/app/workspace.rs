@@ -24,6 +24,14 @@ impl Workspace {
     #[objc::msg_send(openURL:)]
     pub fn open_url(&self, url: &ns::Url) -> bool;
 
+    /// The icon the Finder shows for the file at `path`.
+    #[objc::msg_send(iconForFile:)]
+    pub fn icon_for_file(&self, path: &ns::String) -> arc::R<ns::Image>;
+
+    /// The URL of the default app that would open `url`, or `None` if there is none.
+    #[objc::msg_send(URLForApplicationToOpenURL:)]
+    pub fn url_for_app_to_open_url(&self, url: &ns::Url) -> Option<arc::R<ns::Url>>;
+
     /// Sets the desktop image for the given screen.
     #[objc::msg_send(setDesktopImageURL:forScreen:options:error:)]
     #[objc::available(macos = 10.6)]
