@@ -293,6 +293,9 @@ impl Window {
     #[objc::msg_send(toggleFullScreen:)]
     pub fn toggle_full_screen(&self, sender: Option<&ns::Id>);
 
+    #[objc::msg_send(sendEvent:)]
+    pub fn send_event(&self, event: &ns::Event);
+
     #[objc::msg_send(windowController)]
     pub fn window_controller(&self) -> Option<arc::R<ns::WindowController>>;
 
@@ -324,11 +327,27 @@ impl Window {
         ns::try_catch(|| unsafe { self.set_style_mask_throws(val) })
     }
 
+    /// Asks the window to work its shadow out again from its shape.
+    #[objc::msg_send(invalidateShadow)]
+    pub fn invalidate_shadow(&mut self);
+
     #[objc::msg_send(hasShadow)]
     pub fn has_shadow(&self) -> bool;
 
     #[objc::msg_send(setHasShadow:)]
     pub fn set_has_shadow(&mut self, val: bool);
+
+    #[objc::msg_send(hidesOnDeactivate)]
+    pub fn hides_on_deactivate(&self) -> bool;
+
+    #[objc::msg_send(setHidesOnDeactivate:)]
+    pub fn set_hides_on_deactivate(&mut self, val: bool);
+
+    #[objc::msg_send(contentAspectRatio)]
+    pub fn content_aspect_ratio(&self) -> ns::Size;
+
+    #[objc::msg_send(setContentAspectRatio:)]
+    pub fn set_content_aspect_ratio(&mut self, val: ns::Size);
 
     #[objc::msg_send(isOpaque)]
     pub fn opaque(&self) -> bool;
@@ -536,7 +555,37 @@ pub mod notifications {
         unsafe { NSWindowDidResignKeyNotification }
     }
 
+    #[doc(alias = "NSWindowWillCloseNotification")]
+    pub fn will_close() -> &'static ns::NotificationName {
+        unsafe { NSWindowWillCloseNotification }
+    }
+
+    #[doc(alias = "NSWindowWillEnterFullScreenNotification")]
+    pub fn will_enter_full_screen() -> &'static ns::NotificationName {
+        unsafe { NSWindowWillEnterFullScreenNotification }
+    }
+
+    #[doc(alias = "NSWindowDidEnterFullScreenNotification")]
+    pub fn did_enter_full_screen() -> &'static ns::NotificationName {
+        unsafe { NSWindowDidEnterFullScreenNotification }
+    }
+
+    #[doc(alias = "NSWindowWillExitFullScreenNotification")]
+    pub fn will_exit_full_screen() -> &'static ns::NotificationName {
+        unsafe { NSWindowWillExitFullScreenNotification }
+    }
+
+    #[doc(alias = "NSWindowDidExitFullScreenNotification")]
+    pub fn did_exit_full_screen() -> &'static ns::NotificationName {
+        unsafe { NSWindowDidExitFullScreenNotification }
+    }
+
     unsafe extern "C" {
+        static NSWindowWillCloseNotification: &'static ns::NotificationName;
+        static NSWindowWillEnterFullScreenNotification: &'static ns::NotificationName;
+        static NSWindowDidEnterFullScreenNotification: &'static ns::NotificationName;
+        static NSWindowWillExitFullScreenNotification: &'static ns::NotificationName;
+        static NSWindowDidExitFullScreenNotification: &'static ns::NotificationName;
         static NSWindowDidChangeOcclusionStateNotification: &'static ns::NotificationName;
         static NSWindowDidBecomeKeyNotification: &'static ns::NotificationName;
         static NSWindowDidResignKeyNotification: &'static ns::NotificationName;
