@@ -678,6 +678,23 @@ impl Event {
     #[objc::msg_send(mouseLocation)]
     pub fn mouse_location() -> ns::Point;
 
+    /// A key event made by hand, for [`ns::Window::send_event`].
+    #[doc(alias = "keyEventWithType:location:modifierFlags:timestamp:windowNumber:context:characters:charactersIgnoringModifiers:isARepeat:keyCode:")]
+    #[objc::msg_send(keyEventWithType:location:modifierFlags:timestamp:windowNumber:context:characters:charactersIgnoringModifiers:isARepeat:keyCode:)]
+    #[allow(clippy::too_many_arguments)]
+    pub fn key_event(
+        type_: EventType,
+        location: ns::Point,
+        modifier_flags: EventModifierFlags,
+        timestamp: ns::TimeInterval,
+        window_number: ns::Integer,
+        context: Option<&ns::Id>,
+        characters: &ns::String,
+        characters_ignoring_modifiers: &ns::String,
+        is_a_repeat: bool,
+        key_code: u16,
+    ) -> Option<arc::R<Self>>;
+
     #[objc::msg_send(modifierFlags)]
     pub fn get_modifier_flags() -> EventModifierFlags;
 
