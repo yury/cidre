@@ -340,6 +340,7 @@ impl Session {
     pub fn hw_cost(&self) -> f32;
 }
 
+#[cfg(not(target_os = "ios"))]
 unsafe extern "C" {
     static AV_CAPTURE_MULTI_CAM_SESSION: &'static objc::Class<MultiCamSession>;
 }
@@ -384,9 +385,15 @@ define_obj_type!(
     /// A subclass of [`av::CaptureSession`] which supports simultaneous capture from
     /// multiple inputs of the same media type.
     #[doc(alias = "AVCaptureMultiCamSession")]
-    pub MultiCamSession(Session),
-    AV_CAPTURE_MULTI_CAM_SESSION
+    pub MultiCamSession(Session)
 );
+
+// Older than the iOS / Mac Catalyst floor, so the class symbol is linked directly there.
+#[cfg(target_os = "ios")]
+crate::define_cls_init!(MultiCamSession, sym AVCaptureMultiCamSession);
+
+#[cfg(not(target_os = "ios"))]
+crate::define_cls_init!(MultiCamSession, AV_CAPTURE_MULTI_CAM_SESSION);
 
 impl MultiCamSession {
     /// ```no_run

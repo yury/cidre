@@ -1,4 +1,6 @@
-use crate::{api, arc, av, cg, define_obj_type, ns, objc};
+#[cfg(not(target_os = "ios"))]
+use crate::api;
+use crate::{arc, av, cg, define_obj_type, ns, objc};
 
 #[cfg(feature = "dispatch")]
 use crate::dispatch;
@@ -26,10 +28,16 @@ define_obj_type!(
     /// the input data. You use this class the way you do other output objects, typically by
     /// adding it as an output to an [`av::CaptureSession`] object.
     #[doc(alias = "AVCaptureMetadataOutput")]
-    pub MetadataOutput(Output),
-    AV_CAPTURE_METADATA_OUTPUT,
-    #[api::available(macos = 13.0, ios = 6.0, maccatalyst = 14.0, tvos = 17.0)]
+    pub MetadataOutput(Output)
 );
+
+// Older than the iOS / Mac Catalyst floor, so the class symbol is linked directly there.
+#[cfg(target_os = "ios")]
+crate::define_cls_init!(MetadataOutput, sym AVCaptureMetadataOutput);
+
+#[cfg(not(target_os = "ios"))]
+#[api::available(macos = 13.0, tvos = 17.0)]
+crate::define_cls_init!(MetadataOutput, AV_CAPTURE_METADATA_OUTPUT);
 
 impl MetadataOutput {
     #[cfg(feature = "dispatch")]
@@ -50,6 +58,7 @@ impl MetadataOutput {
     pub fn set_rect_of_interest(&mut self, value: cg::Rect);
 }
 
+#[cfg(not(target_os = "ios"))]
 unsafe extern "C" {
     static AV_CAPTURE_METADATA_OUTPUT: &'static objc::Class<MetadataOutput>;
 }
