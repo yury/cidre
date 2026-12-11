@@ -11,10 +11,7 @@ NS_ASSUME_NONNULL_BEGIN
 
 Class AV_CAPTURE_MULTI_CAM_SESSION;
 Class AV_CAPTURE_METADATA_OUTPUT;
-Class AV_CAPTURE_DEVICE_DISCOVERY_SESSION;
 Class AV_CAPTURE_DEVICE_ROTATION_COORDINATOR = nil;
-Class AV_CAPTURE_PHOTO_OUTPUT;
-Class AV_CAPTURE_PHOTO_SETTINGS;
 
 Class AV_PLAYER_ITEM_SAMPLE_BUFFER_OUTPUT = nil;
 Class AV_PLAYER_ITEM_SAMPLE_BUFFER_OUTPUT_CONFIGURATION = nil;
@@ -38,46 +35,13 @@ static void av_initializer(void)
     static int initialized = 0;
     if (!initialized) {
         initialized = 1;
-        
-#if TARGET_OS_WATCH
-#else
-#if TARGET_OS_VISION
-#else
-        AV_CAPTURE_METADATA_OUTPUT = NSClassFromString(@"AVCaptureMetadataOutput");
-        AV_CAPTURE_DEVICE_DISCOVERY_SESSION = [AVCaptureDeviceDiscoverySession class];
-        AV_CAPTURE_PHOTO_OUTPUT = [AVCapturePhotoOutput class];
-#endif
-#endif
-        if (@available(iOS 17.0, *)) {
-#if TARGET_OS_WATCH
-#else
-#if TARGET_OS_VISION
-#else
-    AV_CAPTURE_DEVICE_ROTATION_COORDINATOR = NSClassFromString(@"AVCaptureDeviceRotationCoordinator");
-#endif
-    
-    AV_SAMPLE_BUFFER_VIDEO_RENDERER = NSClassFromString(@"AVSampleBufferVideoRenderer");
-    AV_AUDIO_APPLICATION = NSClassFromString(@"AVAudioApplication");
-#endif
-        } else {
-#if TARGET_OS_WATCH
-#else
-    AV_CAPTURE_DEVICE_ROTATION_COORDINATOR = nil;
-    
-    AV_SAMPLE_BUFFER_VIDEO_RENDERER = nil;
-    AV_AUDIO_APPLICATION = nil;
-#endif
 
-        }
-#if TARGET_OS_OSX
-#else
-        
-#if TARGET_OS_WATCH
-#elif TARGET_OS_VISION
-#else
-        AV_CAPTURE_MULTI_CAM_SESSION = [AVCaptureMultiCamSession class];
-#endif
-#endif
+        AV_CAPTURE_METADATA_OUTPUT = NSClassFromString(@"AVCaptureMetadataOutput");
+        AV_CAPTURE_DEVICE_ROTATION_COORDINATOR = NSClassFromString(@"AVCaptureDeviceRotationCoordinator");
+        AV_CAPTURE_MULTI_CAM_SESSION = NSClassFromString(@"AVCaptureMultiCamSession");
+
+        AV_SAMPLE_BUFFER_VIDEO_RENDERER = NSClassFromString(@"AVSampleBufferVideoRenderer");
+        AV_AUDIO_APPLICATION = NSClassFromString(@"AVAudioApplication");
 
         AV_PLAYER_ITEM_SAMPLE_BUFFER_OUTPUT = NSClassFromString(@"AVPlayerItemSampleBufferOutput");
         AV_PLAYER_ITEM_SAMPLE_BUFFER_OUTPUT_CONFIGURATION = NSClassFromString(@"AVPlayerItemSampleBufferOutputConfiguration");
@@ -90,8 +54,6 @@ static void av_initializer(void)
 
         AV_EXTERNAL_STORAGE_DEVICE = NSClassFromString(@"AVExternalStorageDevice");
         AV_EXTERNAL_STORAGE_DEVICE_DISCOVERY_SESSION = NSClassFromString(@"AVExternalStorageDeviceDiscoverySession");
-        
-        AV_CAPTURE_PHOTO_SETTINGS = NSClassFromString(@"AVCapturePhotoSettings");
 
     }
 }

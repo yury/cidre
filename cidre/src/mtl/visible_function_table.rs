@@ -4,7 +4,7 @@ define_obj_type!(
     /// A specification of how to create a visible function table.
     #[doc(alias = "MTLVisibleFunctionTableDescriptor")]
     pub Desc(ns::Id),
-    MTL_VISIBLE_FUNCTION_TABLE_DESCRIPTOR
+    sym MTLVisibleFunctionTableDescriptor
 );
 
 impl Desc {
@@ -41,8 +41,4 @@ impl VisibleFnTable {
         functions: *const Option<&H>,
         range: ns::Range,
     );
-}
-
-unsafe extern "C" {
-    static MTL_VISIBLE_FUNCTION_TABLE_DESCRIPTOR: &'static objc::Class<Desc>;
 }

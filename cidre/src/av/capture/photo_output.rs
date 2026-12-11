@@ -26,7 +26,7 @@ pub enum PhotoQualityPrioritization {
 define_obj_type!(
     #[doc(alias = "AVCapturePhotoOutput")]
     pub PhotoOutput(av::CaptureOutput),
-    AV_CAPTURE_PHOTO_OUTPUT,
+    sym AVCapturePhotoOutput,
     #[api::available(macos = 10.15, ios = 10.0, maccatalyst = 14.0, tvos = 17.0)]
 );
 
@@ -196,7 +196,7 @@ impl Photo {
 define_obj_type!(
     #[doc(alias = "AVCapturePhotoSettings")]
     pub PhotoSettings(ns::Id),
-    AV_CAPTURE_PHOTO_SETTINGS,
+    sym AVCapturePhotoSettings,
     #[api::available(macos = 10.15, ios = 10.0, maccatalyst = 14.0, tvos = 17.0)]
 );
 
@@ -269,11 +269,6 @@ impl PhotoSettings {
     #[objc::msg_send(setShutterSoundSuppressionEnabled:)]
     #[api::available(macos = 15.0, ios = 18.0, maccatalyst = 18.0, tvos = 18.0)]
     pub fn set_shutter_sound_suppression_enabled(&mut self, val: bool);
-}
-
-unsafe extern "C" {
-    static AV_CAPTURE_PHOTO_OUTPUT: &'static objc::Class<PhotoOutput>;
-    static AV_CAPTURE_PHOTO_SETTINGS: &'static objc::Class<PhotoSettings>;
 }
 
 #[cfg(test)]

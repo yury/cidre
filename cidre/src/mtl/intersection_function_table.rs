@@ -45,7 +45,7 @@ pub enum IntersectionFnSignature {
     ExtendedLimits = (1 << 5),
 }
 
-define_obj_type!(pub Desc(ns::Id), MTL_INTERSECTION_FUNCTION_TABLE_DESCRIPTOR);
+define_obj_type!(pub Desc(ns::Id), sym MTLIntersectionFunctionTableDescriptor);
 
 impl Desc {
     /// The number of functions in the table.
@@ -109,8 +109,4 @@ impl IntersectionFnTable {
         function_tables: *const Option<&mtl::VisibleFnTable>,
         buffer_range: ns::Range,
     );
-}
-
-unsafe extern "C" {
-    static MTL_INTERSECTION_FUNCTION_TABLE_DESCRIPTOR: &'static objc::Class<Desc>;
 }

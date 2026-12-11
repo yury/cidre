@@ -9,10 +9,8 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-#if TARGET_OS_OSX || TARGET_OS_IOS
 Class CL_BEACON_IDENTITY_CONDITION;
 Class CL_CONDITION;
-#endif
 Class CL_LOCATION_UPDATER;
 Class CL_UPDATE;
 
@@ -23,12 +21,10 @@ static void cl_initializer(void)
     if (!initialized) {
         initialized = 1;
         
-#if TARGET_OS_OSX || TARGET_OS_IOS
-        CL_BEACON_IDENTITY_CONDITION = [CLBeaconIdentityCondition class];
-        CL_CONDITION = [CLCondition class];
-#endif
-        CL_LOCATION_UPDATER = [CLLocationUpdater class];
-        CL_UPDATE = [CLUpdate class];
+        CL_BEACON_IDENTITY_CONDITION = NSClassFromString(@"CLBeaconIdentityCondition");
+        CL_CONDITION = NSClassFromString(@"CLCondition");
+        CL_LOCATION_UPDATER = NSClassFromString(@"CLLocationUpdater");
+        CL_UPDATE = NSClassFromString(@"CLUpdate");
     }
 }
 

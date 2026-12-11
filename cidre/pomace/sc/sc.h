@@ -5,11 +5,7 @@
 //  Created by Yury Korolev on 17.04.2022.
 //
 
-#if __has_include(<ScreenCaptureKit/ScreenCaptureKit.h>)
-#import <ScreenCaptureKit/ScreenCaptureKit.h>
-#else
 #import <Foundation/Foundation.h>
-#endif
 
 NS_ASSUME_NONNULL_BEGIN
 

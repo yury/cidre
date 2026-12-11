@@ -8,7 +8,7 @@ define_obj_type!(
 unsafe impl Send for Type {}
 
 impl Type {
-    define_cls!(UT_TYPE);
+    define_cls!(sym UTType);
 
     #[objc::msg_send(typeWithIdentifier:)]
     pub fn with_id(identifier: &ns::String) -> Option<arc::R<Self>>;
@@ -57,10 +57,6 @@ impl Type {
 
     #[objc::msg_send(supertypes)]
     pub fn supertypes(&self) -> arc::R<ns::Set<Self>>;
-}
-
-unsafe extern "C" {
-    static UT_TYPE: &'static objc::Class<Type>;
 }
 
 #[cfg(test)]

@@ -6,10 +6,6 @@
 //
 
 #import <Foundation/Foundation.h>
-#if TARGET_OS_SIMULATOR
-#else
-#import <MetalPerformanceShaders/MetalPerformanceShaders.h>
-#endif
 
 NS_ASSUME_NONNULL_BEGIN
 

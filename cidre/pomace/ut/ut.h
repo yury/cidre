@@ -9,16 +9,13 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
-Class UT_TYPE;
-
 __attribute__((constructor))
 static void ut_initializer(void)
 {
     static int initialized = 0;
     if (!initialized) {
         initialized = 1;
-        
-        UT_TYPE = [UTType class];
+
     }
 }
 

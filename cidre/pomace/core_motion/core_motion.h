@@ -17,14 +17,8 @@ static void core_motion_initializer(void)
     static int initialized = 0;
     if (!initialized) {
         initialized = 1;
-#if TARGET_OS_OSX || TARGET_OS_IOS
-        CM_HEADPHONE_MOTION_MANAGER = [CMHeadphoneMotionManager class];
-#endif
 
-#if TARGET_OS_OSX
-#elif TARGET_OS_VISION
-#else
-#endif
+        CM_HEADPHONE_MOTION_MANAGER = NSClassFromString(@"CMHeadphoneMotionManager");
 
     }
 }

@@ -2759,7 +2759,7 @@ define_obj_type!(
 );
 
 impl DiscoverySession {
-    define_cls!(AV_CAPTURE_DEVICE_DISCOVERY_SESSION);
+    define_cls!(sym AVCaptureDeviceDiscoverySession);
 
     #[objc::msg_send(discoverySessionWithDeviceTypes:mediaType:position:)]
     pub fn with_device_types_media_and_pos(
@@ -2859,7 +2859,6 @@ impl ZoomRange {
 }
 
 unsafe extern "C" {
-    static AV_CAPTURE_DEVICE_DISCOVERY_SESSION: &'static objc::Class<DiscoverySession>;
     static AV_CAPTURE_DEVICE_ROTATION_COORDINATOR: &'static objc::Class<RotationCoordinator>;
 }
 

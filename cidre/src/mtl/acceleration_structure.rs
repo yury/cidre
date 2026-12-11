@@ -69,7 +69,7 @@ impl Desc {
 define_obj_type!(
     #[doc(alias = "MTLAccelerationStructureGeometryDescriptor")]
     pub GeometryDesc(Desc),
-    MTL_ACCELERATION_STRUCTURE_GEOMETRY_DESCRIPTOR
+    sym MTLAccelerationStructureGeometryDescriptor
 );
 
 impl ns::Copying for GeometryDesc {}
@@ -136,7 +136,7 @@ pub enum MotionBorderMode {
 define_obj_type!(
     #[doc(alias = "MTLAccelerationStructureTriangleGeometryDescriptor")]
     pub TriangleGeometryDesc(GeometryDesc),
-    MTL_ACCELERATION_STRUCTURE_TRIANGLE_GEOMETRY_DESCRIPTOR
+    sym MTLAccelerationStructureTriangleGeometryDescriptor
 );
 
 impl TriangleGeometryDesc {
@@ -204,7 +204,7 @@ impl TriangleGeometryDesc {
 define_obj_type!(
     #[doc(alias = "MTLAccelerationStructureMotionBoundingBoxGeometryDescriptor")]
     pub MotionBoundingBoxGeometryDesc(GeometryDesc),
-    MTL_ACCELERATION_STRUCTURE_MOTION_BOUNDING_BOX_GEOMETRY_DESCRIPTOR
+    sym MTLAccelerationStructureMotionBoundingBoxGeometryDescriptor
 );
 
 define_obj_type!(pub AccelerationStruct(mtl::Res));
@@ -214,13 +214,4 @@ impl AccelerationStruct {
     pub fn size(&self) -> usize;
 
     define_mtl!(gpu_res_id);
-}
-
-unsafe extern "C" {
-    static MTL_ACCELERATION_STRUCTURE_GEOMETRY_DESCRIPTOR: &'static objc::Class<GeometryDesc>;
-    static MTL_ACCELERATION_STRUCTURE_TRIANGLE_GEOMETRY_DESCRIPTOR:
-        &'static objc::Class<TriangleGeometryDesc>;
-    static MTL_ACCELERATION_STRUCTURE_MOTION_BOUNDING_BOX_GEOMETRY_DESCRIPTOR:
-        &'static objc::Class<TriangleGeometryDesc>;
-
 }
