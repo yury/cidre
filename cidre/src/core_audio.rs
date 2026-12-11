@@ -39,6 +39,3 @@ pub use host_time::nanos_to_host_time;
 
 #[link(name = "CoreAudio", kind = "framework")]
 unsafe extern "C" {}
-
-#[link(name = "core_audio", kind = "static")]
-unsafe extern "C" {}

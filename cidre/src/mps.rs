@@ -20,9 +20,6 @@ pub use core::NdArray;
 pub use core::NdArrayAllocator;
 pub use core::NdArrayDesc;
 
-#[link(name = "mps", kind = "static")]
-unsafe extern "C" {}
-
 #[cfg(not(target_os = "watchos"))]
 #[link(name = "MetalPerformanceShaders", kind = "framework")]
 unsafe extern "C" {}

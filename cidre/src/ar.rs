@@ -71,6 +71,3 @@ pub use error::Code as ErrorCode;
 
 #[link(name = "ARKit", kind = "framework")]
 unsafe extern "C" {}
-
-#[link(name = "ar", kind = "static")]
-unsafe extern "C" {}

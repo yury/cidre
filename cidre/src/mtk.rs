@@ -10,6 +10,3 @@ pub use texture_loader::TextureLoaderOrigin;
 
 #[link(name = "MetalKit", kind = "framework")]
 unsafe extern "C" {}
-
-#[link(name = "mtk", kind = "static")]
-unsafe extern "C" {}

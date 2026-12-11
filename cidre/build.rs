@@ -163,17 +163,15 @@ fn sdk_root(sdk: &str) -> Option<PathBuf> {
 fn collect_targets(sdk: &str) -> Vec<&'static str> {
     let mut targets = Vec::new();
 
+    let watch = sdk == "watchos" || sdk == "watchsimulator";
+    let tv = sdk == "appletvos" || sdk == "appletvsimulator";
+
     // Available on all platforms
-    targets.extend_from_slice(&["ut", "un", "sn", "ns", "av", "cl", "nl", "ml", "at"]);
+    targets.extend_from_slice(&["ns", "av", "cl"]);
 
     // Not available on watchOS
-    if sdk != "watchos" && sdk != "watchsimulator" {
-        targets.extend_from_slice(&[
-            "ca", "vn", "mps", "mpsg", "mc", "mtl", "mtk", "ci", "gc", "av_kit",
-        ]);
-        if sdk != "xros" && sdk != "xrsimulator" {
-            targets.push("mlc");
-        }
+    if !watch {
+        targets.extend_from_slice(&["ca", "vn", "mpsg", "mtl", "av_kit"]);
 
         if sdk != "appletvos"
             && sdk != "iphonesimulator"
@@ -183,54 +181,22 @@ fn collect_targets(sdk: &str) -> Vec<&'static str> {
             targets.push("mtl_fx");
         }
 
-        if has_feature("sc") {
-            targets.push("sc");
-        }
+        targets.push("sc");
     }
 
     // Not available on tvOS
-    if sdk != "appletvos" && sdk != "appletvsimulator" {
+    if !tv {
         targets.push("core_motion");
     }
 
-    // Not available on tvOS or watchOS
-    if sdk != "appletvos"
-        && sdk != "appletvsimulator"
-        && sdk != "watchos"
-        && sdk != "watchsimulator"
-    {
-        targets.push("wk");
-    }
-
     // iOS/tvOS/watchOS/visionOS/Catalyst only
-    if [
-        "iphoneos",
-        "iphonesimulator",
-        "maccatalyst",
-        "appletvos",
-        "appletvsimulator",
-        "watchos",
-        "watchsimulator",
-        "xros",
-        "xrsimulator",
-    ]
-    .contains(&sdk)
-    {
+    if sdk != "macosx" {
         targets.push("ui");
-    }
-
-    if sdk == "iphoneos" || sdk == "iphonesimulator" || sdk == "maccatalyst" {
-        targets.push("ar");
     }
 
     // macOS/Catalyst only
     if sdk == "macosx" || sdk == "maccatalyst" {
         targets.push("app");
-    }
-
-    // macOS only
-    if sdk == "macosx" {
-        targets.push("core_audio");
     }
 
     targets.retain(|target| has_feature(target));

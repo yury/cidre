@@ -34,6 +34,3 @@ pub use classification_result::ClassificationResult;
 
 #[link(name = "SoundAnalysis", kind = "framework")]
 unsafe extern "C" {}
-
-#[link(name = "sn", kind = "static")]
-unsafe extern "C" {}

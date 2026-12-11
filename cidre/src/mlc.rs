@@ -77,6 +77,3 @@ pub use matmul::Layer as MatMulLayer;
 
 #[link(name = "MLCompute", kind = "framework")]
 unsafe extern "C" {}
-
-#[link(name = "mlc", kind = "static")]
-unsafe extern "C" {}

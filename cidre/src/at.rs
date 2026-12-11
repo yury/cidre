@@ -39,6 +39,3 @@ pub use extended_audio_file::err as ext_audio_file_err;
 
 #[link(name = "AudioToolbox", kind = "framework")]
 unsafe extern "C" {}
-
-#[link(name = "at", kind = "static")]
-unsafe extern "C" {}

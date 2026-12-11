@@ -18,6 +18,3 @@ pub use barcode_descriptor::BarcodeDesc;
 
 #[link(name = "CoreImage", kind = "framework")]
 unsafe extern "C" {}
-
-#[link(name = "ci", kind = "static")]
-unsafe extern "C" {}

@@ -38,6 +38,3 @@ pub use nearby_service_browser::NearbyServiceBrowser;
 
 #[link(name = "MultipeerConnectivity", kind = "framework")]
 unsafe extern "C" {}
-
-#[link(name = "mc", kind = "static")]
-unsafe extern "C" {}

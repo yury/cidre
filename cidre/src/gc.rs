@@ -35,6 +35,3 @@ pub use controller::PlayerIndex as ControllerPlayerIndex;
 
 #[link(name = "GameController", kind = "framework")]
 unsafe extern "C" {}
-
-#[link(name = "gc", kind = "static")]
-unsafe extern "C" {}

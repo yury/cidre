@@ -67,6 +67,3 @@ pub use model_description::ModelDesc;
 
 #[link(name = "CoreML", kind = "framework")]
 unsafe extern "C" {}
-
-#[link(name = "ml", kind = "static")]
-unsafe extern "C" {}
