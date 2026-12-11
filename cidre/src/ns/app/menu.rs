@@ -49,6 +49,10 @@ pub enum MenuPresentationStyle {
 }
 
 impl Menu {
+    /// Acts on `event` if an item has its key equivalent; `true` if one did.
+    #[objc::msg_send(performKeyEquivalent:)]
+    pub fn perform_key_equivalent(&mut self, event: &ns::Event) -> bool;
+
     #[objc::msg_send(presentationStyle)]
     #[objc::available(macos = 14.0)]
     pub fn presentation_style(&self) -> MenuPresentationStyle;
