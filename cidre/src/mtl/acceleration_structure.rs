@@ -69,7 +69,8 @@ impl Desc {
 define_obj_type!(
     #[doc(alias = "MTLAccelerationStructureGeometryDescriptor")]
     pub GeometryDesc(Desc),
-    sym MTLAccelerationStructureGeometryDescriptor
+    sym MTLAccelerationStructureGeometryDescriptor or MTL_ACCELERATION_STRUCTURE_GEOMETRY_DESCRIPTOR,
+    #[cfg_attr(target_os = "tvos", crate::api::available(tvos = 16.0))]
 );
 
 impl ns::Copying for GeometryDesc {}
@@ -136,7 +137,8 @@ pub enum MotionBorderMode {
 define_obj_type!(
     #[doc(alias = "MTLAccelerationStructureTriangleGeometryDescriptor")]
     pub TriangleGeometryDesc(GeometryDesc),
-    sym MTLAccelerationStructureTriangleGeometryDescriptor
+    sym MTLAccelerationStructureTriangleGeometryDescriptor or MTL_ACCELERATION_STRUCTURE_TRIANGLE_GEOMETRY_DESCRIPTOR,
+    #[cfg_attr(target_os = "tvos", crate::api::available(tvos = 16.0))]
 );
 
 impl TriangleGeometryDesc {
@@ -204,7 +206,8 @@ impl TriangleGeometryDesc {
 define_obj_type!(
     #[doc(alias = "MTLAccelerationStructureMotionBoundingBoxGeometryDescriptor")]
     pub MotionBoundingBoxGeometryDesc(GeometryDesc),
-    sym MTLAccelerationStructureMotionBoundingBoxGeometryDescriptor
+    sym MTLAccelerationStructureMotionBoundingBoxGeometryDescriptor or MTL_ACCELERATION_STRUCTURE_MOTION_BOUNDING_BOX_GEOMETRY_DESCRIPTOR,
+    #[cfg_attr(target_os = "tvos", crate::api::available(tvos = 16.0))]
 );
 
 define_obj_type!(pub AccelerationStruct(mtl::Res));

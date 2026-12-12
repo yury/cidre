@@ -26,7 +26,7 @@ pub enum PhotoQualityPrioritization {
 define_obj_type!(
     #[doc(alias = "AVCapturePhotoOutput")]
     pub PhotoOutput(av::CaptureOutput),
-    sym AVCapturePhotoOutput,
+    sym AVCapturePhotoOutput or AV_CAPTURE_PHOTO_OUTPUT,
     #[api::available(macos = 10.15, ios = 10.0, maccatalyst = 14.0, tvos = 17.0)]
 );
 
@@ -196,13 +196,14 @@ impl Photo {
 define_obj_type!(
     #[doc(alias = "AVCapturePhotoSettings")]
     pub PhotoSettings(ns::Id),
-    sym AVCapturePhotoSettings,
+    sym AVCapturePhotoSettings or AV_CAPTURE_PHOTO_SETTINGS,
     #[api::available(macos = 10.15, ios = 10.0, maccatalyst = 14.0, tvos = 17.0)]
 );
 
 impl PhotoSettings {
     /// Settings for a processed photo in `format` (its codec, for one): `None` for the default.
     #[objc::msg_send(photoSettingsWithFormat:)]
+    #[objc::available(macos = 10.15, ios = 10.0, maccatalyst = 14.0, tvos = 17.0)]
     pub fn with_format(format: Option<&ns::Dictionary<ns::String, ns::Id>>) -> arc::R<Self>;
 
     /// The largest this photo may be: one of the active format's `supported_max_photo_dims`,

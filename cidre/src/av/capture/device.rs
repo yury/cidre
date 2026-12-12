@@ -2759,9 +2759,23 @@ define_obj_type!(
 );
 
 impl DiscoverySession {
-    define_cls!(sym AVCaptureDeviceDiscoverySession);
+    #[api::available(
+        macos = 10.15,
+        ios = 10.0,
+        maccatalyst = 14.0,
+        tvos = 17.0,
+        visionos = 2.1
+    )]
+    crate::define_cls!(sym AVCaptureDeviceDiscoverySession or AV_CAPTURE_DEVICE_DISCOVERY_SESSION);
 
     #[objc::msg_send(discoverySessionWithDeviceTypes:mediaType:position:)]
+    #[objc::available(
+        macos = 10.15,
+        ios = 10.0,
+        maccatalyst = 14.0,
+        tvos = 17.0,
+        visionos = 2.1
+    )]
     pub fn with_device_types_media_and_pos(
         device_types: &ns::Array<Type>,
         media_type: Option<&av::MediaType>,

@@ -4,7 +4,8 @@ define_obj_type!(
     /// A specification of how to create a visible function table.
     #[doc(alias = "MTLVisibleFunctionTableDescriptor")]
     pub Desc(ns::Id),
-    sym MTLVisibleFunctionTableDescriptor
+    sym MTLVisibleFunctionTableDescriptor or MTL_VISIBLE_FUNCTION_TABLE_DESCRIPTOR,
+    #[cfg_attr(target_os = "tvos", crate::api::available(tvos = 16.0))]
 );
 
 impl Desc {

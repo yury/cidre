@@ -45,7 +45,12 @@ pub enum IntersectionFnSignature {
     ExtendedLimits = (1 << 5),
 }
 
-define_obj_type!(pub Desc(ns::Id), sym MTLIntersectionFunctionTableDescriptor);
+define_obj_type!(
+    #[doc(alias = "MTLIntersectionFunctionTableDescriptor")]
+    pub Desc(ns::Id),
+    sym MTLIntersectionFunctionTableDescriptor or MTL_INTERSECTION_FUNCTION_TABLE_DESCRIPTOR,
+    #[cfg_attr(target_os = "tvos", crate::api::available(tvos = 16.0))]
+);
 
 impl Desc {
     /// The number of functions in the table.

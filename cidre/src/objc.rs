@@ -804,14 +804,14 @@ macro_rules! define_cls_init {
 
 #[macro_export]
 macro_rules! define_weak_cls_init {
-    ($NewType:ident, $CLS:ident) => {
+    ($NewType:ident, $($CLS:ident)+) => {
         impl $crate::arc::A<$NewType> {
             #[$crate::objc::msg_send(init)]
             pub fn init(self) -> arc::Retained<$NewType>;
         }
 
         impl $NewType {
-            $crate::define_weak_cls!($CLS);
+            $crate::define_weak_cls!($($CLS)+);
 
             /// shortcut to `Self::alloc().init()`
             #[inline]
@@ -829,6 +829,10 @@ macro_rules! define_weak_cls_init {
 /// - (instancetype)init NS_UNAVAILABLE;
 #[macro_export]
 macro_rules! define_cls {
+    // #[api::available] selects define_weak_cls! below the deployment threshold.
+    (sym $Name:ident or $fallback:ident) => {
+        $crate::define_cls!(sym $Name);
+    };
     // Links `OBJC_CLASS_$_Name` directly: dyld binds the class address at load time,
     // so no pomace constructor has to run. Only for classes available on every
     // supported deployment target (stable Rust can't weak-link).
@@ -872,16 +876,25 @@ macro_rules! define_cls {
 
 #[macro_export]
 macro_rules! define_weak_cls {
+    (sym $Name:ident or $fallback:ident) => {
+        $crate::define_weak_cls!(@ptr {
+            unsafe extern "C" {
+                static $fallback: *const std::ffi::c_void;
+            }
+            unsafe { $fallback }
+        });
+    };
     ($CLS:ident) => {
+        $crate::define_weak_cls!(@ptr { unsafe { std::mem::transmute($CLS) } });
+    };
+    (@ptr $ptr:block) => {
         #[inline]
         pub fn cls() -> Option<&'static $crate::objc::Class<Self>> {
-            unsafe { std::mem::transmute($CLS) }
+            unsafe { Self::cls_ptr().cast::<$crate::objc::Class<Self>>().as_ref() }
         }
 
         #[inline]
-        pub fn cls_ptr() -> *const std::ffi::c_void {
-            unsafe { std::mem::transmute($CLS) }
-        }
+        pub fn cls_ptr() -> *const std::ffi::c_void $ptr
 
         #[inline]
         pub fn alloc() -> Option<$crate::arc::A<Self>> {

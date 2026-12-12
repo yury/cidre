@@ -9,6 +9,10 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+Class AV_CAPTURE_PHOTO_OUTPUT;
+Class AV_CAPTURE_PHOTO_SETTINGS;
+Class AV_CAPTURE_DEVICE_DISCOVERY_SESSION;
+
 Class AV_CAPTURE_MULTI_CAM_SESSION;
 Class AV_CAPTURE_METADATA_OUTPUT;
 Class AV_CAPTURE_DEVICE_ROTATION_COORDINATOR = nil;
@@ -35,6 +39,10 @@ static void av_initializer(void)
     static int initialized = 0;
     if (!initialized) {
         initialized = 1;
+
+        AV_CAPTURE_PHOTO_OUTPUT = NSClassFromString(@"AVCapturePhotoOutput");
+        AV_CAPTURE_PHOTO_SETTINGS = NSClassFromString(@"AVCapturePhotoSettings");
+        AV_CAPTURE_DEVICE_DISCOVERY_SESSION = NSClassFromString(@"AVCaptureDeviceDiscoverySession");
 
         AV_CAPTURE_METADATA_OUTPUT = NSClassFromString(@"AVCaptureMetadataOutput");
         AV_CAPTURE_DEVICE_ROTATION_COORDINATOR = NSClassFromString(@"AVCaptureDeviceRotationCoordinator");

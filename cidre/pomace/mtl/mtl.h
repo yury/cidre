@@ -9,6 +9,12 @@
 
 NS_ASSUME_NONNULL_BEGIN
 
+Class MTL_VISIBLE_FUNCTION_TABLE_DESCRIPTOR;
+Class MTL_INTERSECTION_FUNCTION_TABLE_DESCRIPTOR;
+Class MTL_ACCELERATION_STRUCTURE_GEOMETRY_DESCRIPTOR;
+Class MTL_ACCELERATION_STRUCTURE_TRIANGLE_GEOMETRY_DESCRIPTOR;
+Class MTL_ACCELERATION_STRUCTURE_MOTION_BOUNDING_BOX_GEOMETRY_DESCRIPTOR;
+
 Class MTL_RESIDENCY_SET_DESCRIPTOR;
 
 Class MTL4_ARGUMENT_TABLE_DESCRIPTOR;
@@ -30,6 +36,12 @@ static void mtl_initializer(void)
     static int initialized = 0;
     if (!initialized) {
         initialized = 1;
+
+        MTL_VISIBLE_FUNCTION_TABLE_DESCRIPTOR = NSClassFromString(@"MTLVisibleFunctionTableDescriptor");
+        MTL_INTERSECTION_FUNCTION_TABLE_DESCRIPTOR = NSClassFromString(@"MTLIntersectionFunctionTableDescriptor");
+        MTL_ACCELERATION_STRUCTURE_GEOMETRY_DESCRIPTOR = NSClassFromString(@"MTLAccelerationStructureGeometryDescriptor");
+        MTL_ACCELERATION_STRUCTURE_TRIANGLE_GEOMETRY_DESCRIPTOR = NSClassFromString(@"MTLAccelerationStructureTriangleGeometryDescriptor");
+        MTL_ACCELERATION_STRUCTURE_MOTION_BOUNDING_BOX_GEOMETRY_DESCRIPTOR = NSClassFromString(@"MTLAccelerationStructureMotionBoundingBoxGeometryDescriptor");
 
         MTL_RESIDENCY_SET_DESCRIPTOR = NSClassFromString(@"MTLResidencySetDescriptor");
         
