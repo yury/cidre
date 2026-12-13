@@ -123,6 +123,14 @@ impl MenuItem {
     #[objc::msg_send(setEnabled:)]
     pub fn set_enabled(&mut self, val: bool);
 
+    #[objc::msg_send(allowsKeyEquivalentWhenHidden)]
+    #[objc::available(macos = 10.13)]
+    pub fn allows_key_equivalent_when_hidden(&self) -> bool;
+
+    #[objc::msg_send(setAllowsKeyEquivalentWhenHidden:)]
+    #[objc::available(macos = 10.13)]
+    pub fn set_allows_key_equivalent_when_hidden(&mut self, val: bool);
+
     #[objc::msg_send(isHidden)]
     pub fn is_hidden(&self) -> bool;
 

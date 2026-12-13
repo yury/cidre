@@ -68,6 +68,12 @@ impl KeyCmd {
         unsafe { UIKeyInputEscape }
     }
 
+    #[doc(alias = "UIKeyInputDelete")]
+    #[api::available(ios = 15.0)]
+    pub fn input_delete() -> &'static ns::String {
+        unsafe { UIKeyInputDelete }
+    }
+
     #[objc::msg_send(modifierFlags)]
     pub fn mod_flags(&self) -> ui::KeyModFlags;
 
@@ -93,4 +99,6 @@ unsafe extern "C" {
     static UIKeyInputRightArrow: &'static ns::String;
     #[api::available(ios = 7.0)]
     static UIKeyInputEscape: &'static ns::String;
+    #[api::available(ios = 15.0)]
+    static UIKeyInputDelete: &'static ns::String;
 }
