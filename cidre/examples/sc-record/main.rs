@@ -75,7 +75,7 @@ impl FrameCounterInner {
         let pts = sample_buf.pts();
         let dur = sample_buf.duration();
 
-        let mut flags = None;
+        let mut flags = vt::EncodeInfoFlags::default();
 
         let res = self
             .session
@@ -320,7 +320,7 @@ async fn main() {
     let bool_true = cf::Boolean::value_true();
     let bool_false = cf::Boolean::value_false();
     let expected_fr = cf::Number::from_i32(FPS);
-    let frame_delay_count = cf::Number::from_i32(0);
+    // let frame_delay_count = cf::Number::from_i32(0);
     let max_key_frame_interval = cf::Number::from_i32(FPS * 5);
     let max_key_frame_interval_duration = cf::Number::from_f64(5f64);
     let rate_limit = cf::Array::from_type_refs(&[

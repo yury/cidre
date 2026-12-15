@@ -1,5 +1,3 @@
-use std::{ffi::c_void, ptr::NonNull};
-
 use crate::{api, arc, cf, cm, cv, define_cf_type, os, vt};
 
 #[cfg(feature = "blocks")]
@@ -16,7 +14,7 @@ define_cf_type!(
 
 pub type OutputCallback<T> = extern "C" fn(
     output_cb_ref_con: *mut T,
-    src_frame_ref_con: *mut c_void,
+    src_frame_ref_con: *mut std::ffi::c_void,
     status: os::Status,
     info_flags: vt::EncodeInfoFlags,
     sample_buf: Option<&cm::SampleBuf>,
@@ -61,8 +59,8 @@ impl Session {
         encoder_spec: Option<&cf::Dictionary>,
         src_image_buf_attrs: Option<&cf::Dictionary>,
         compressed_data_allocator: Option<&cf::Allocator>,
-        output_cb: Option<OutputCallback<c_void>>,
-        output_cb_ref_con: *mut c_void,
+        output_cb: Option<OutputCallback<std::ffi::c_void>>,
+        output_cb_ref_con: *mut std::ffi::c_void,
         compression_session_out: *mut Option<arc::R<Session>>,
         allocator: Option<&cf::Allocator>,
     ) -> os::Result {
@@ -109,8 +107,8 @@ impl Session {
         pts: cm::Time,
         duration: cm::Time,
         frame_props: Option<&cf::DictionaryOf<cf::String, cf::Type>>,
-        src_frame_ref_con: *mut c_void,
-        info_flags_out: *mut Option<NonNull<vt::EncodeInfoFlags>>,
+        src_frame_ref_con: *mut std::ffi::c_void,
+        info_flags_out: *mut vt::EncodeInfoFlags,
     ) -> os::Result {
         unsafe {
             VTCompressionSessionEncodeFrame(
@@ -133,7 +131,7 @@ impl Session {
         image_buf: &cv::ImageBuf,
         pts: cm::Time,
         duration: cm::Time,
-        info_flags_out: *mut Option<NonNull<vt::EncodeInfoFlags>>,
+        info_flags_out: *mut vt::EncodeInfoFlags,
     ) -> os::Result {
         self.encode_frame(
             image_buf,
@@ -154,7 +152,7 @@ impl Session {
         pts: cm::Time,
         duration: cm::Time,
         frame_props: Option<&cf::Dictionary>,
-        info_flags_out: *mut Option<NonNull<vt::EncodeInfoFlags>>,
+        info_flags_out: *mut vt::EncodeInfoFlags,
         block: &'static mut OutputHandler,
     ) -> os::Result {
         unsafe {
@@ -180,7 +178,7 @@ impl Session {
         pts: cm::Time,
         duration: cm::Time,
         frame_props: Option<&cf::Dictionary>,
-        info_flags_out: *mut Option<NonNull<vt::EncodeInfoFlags>>,
+        info_flags_out: *mut vt::EncodeInfoFlags,
         block: &mut OutputHandler,
     ) -> os::Result {
         unsafe {
@@ -205,7 +203,7 @@ impl Session {
         pts: cm::Time,
         duration: cm::Time,
         frame_props: Option<&cf::Dictionary>,
-        info_flags_out: *mut Option<NonNull<vt::EncodeInfoFlags>>,
+        info_flags_out: *mut vt::EncodeInfoFlags,
         block: impl FnMut(os::Status, vt::EncodeInfoFlags, Option<&cm::SampleBuf>) + Send + 'static,
     ) -> os::Result {
         let mut block = OutputHandler::new3(block);
@@ -259,8 +257,8 @@ unsafe extern "C" {
         encoder_specification: Option<&cf::Dictionary>,
         src_image_buf_attrs: Option<&cf::Dictionary>,
         compressed_data_allocator: Option<&cf::Allocator>,
-        output_cb: Option<OutputCallback<c_void>>,
-        output_cb_ref_con: *mut c_void,
+        output_cb: Option<OutputCallback<std::ffi::c_void>>,
+        output_cb_ref_con: *mut std::ffi::c_void,
         compression_session_out: *mut Option<arc::Retained<Session>>,
     ) -> os::Status;
 
@@ -272,8 +270,8 @@ unsafe extern "C" {
         pts: cm::Time,
         duration: cm::Time,
         frame_properties: Option<&cf::DictionaryOf<cf::String, cf::Type>>,
-        src_frame_ref_con: *mut c_void,
-        info_flags_out: *mut Option<NonNull<vt::EncodeInfoFlags>>,
+        src_frame_ref_con: *mut std::ffi::c_void,
+        info_flags_out: *mut vt::EncodeInfoFlags,
     ) -> os::Status;
 
     #[cfg(feature = "blocks")]
@@ -283,7 +281,7 @@ unsafe extern "C" {
         pts: cm::Time,
         duration: cm::Time,
         frame_properties: Option<&cf::Dictionary>,
-        info_flags_out: *mut Option<NonNull<vt::EncodeInfoFlags>>,
+        info_flags_out: *mut vt::EncodeInfoFlags,
         output_handler: &mut OutputHandler,
     ) -> os::Status;
 
