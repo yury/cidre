@@ -135,6 +135,12 @@ impl ToolbarItem {
     #[objc::msg_send(setView:)]
     pub fn set_view(&mut self, val: Option<&ns::View>);
 
+    #[objc::msg_send(menuFormRepresentation)]
+    pub fn menu_form_representation(&self) -> Option<arc::R<ns::MenuItem>>;
+
+    #[objc::msg_send(setMenuFormRepresentation:)]
+    pub fn set_menu_form_representation(&mut self, val: Option<&ns::MenuItem>);
+
     #[objc::msg_send(isVisible)]
     #[objc::available(macos = 12.0)]
     pub fn is_visible(&self) -> bool;
