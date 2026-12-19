@@ -204,7 +204,7 @@ pub enum CaptureResolution {
 define_obj_type!(
     #[doc(alias = "SCStreamConfiguration")]
     pub Cfg(ns::Id),
-    SC_STREAM_CONFIGURATION
+    via sc SCStreamConfiguration
 );
 
 /// Client can use sc::StreamCfgPreset to create sc::StreamCfg with suggested values of properties for various use cases
@@ -591,12 +591,6 @@ impl Cfg {
     pub fn with_preset(preset: CfgPreset) -> arc::R<Self>;
 }
 
-unsafe extern "C" {
-    static SC_STREAM_CONFIGURATION: &'static objc::Class<Cfg>;
-    static SC_CONTENT_FILTER: &'static objc::Class<ContentFilter>;
-    static SC_STREAM: &'static objc::Class<Stream>;
-}
-
 #[api::weak]
 unsafe extern "C" {
     #[api::available(
@@ -728,7 +722,7 @@ impl ContentFilter {
         excepting_windows: &ns::Array<sc::Window>,
     ) -> arc::Retained<ContentFilter>;
 
-    define_cls!(SC_CONTENT_FILTER);
+    define_cls!(via sc SCContentFilter);
 
     /// Creates a content filter that captures just the independent window passed in.
     ///
@@ -959,7 +953,7 @@ impl Stream {
         delegate: Option<&D>,
     ) -> arc::Retained<Stream>;
 
-    define_cls!(SC_STREAM);
+    define_cls!(via sc SCStream);
 
     /// Creates a stream with a delegate.
     pub fn with_delegate<D: Delegate>(

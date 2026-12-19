@@ -685,9 +685,6 @@ pub fn app_main(
 #[link(name = "UIKit", kind = "framework")]
 unsafe extern "C" {}
 
-#[link(name = "ui", kind = "static")]
-unsafe extern "C" {}
-
 mod button_configuration;
 pub use button_configuration::{
     ButtonCfg, CornerStyle as ButtonCfgCornerStyle, Indicator as ButtonCfgIndicator,

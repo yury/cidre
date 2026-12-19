@@ -2766,7 +2766,7 @@ impl DiscoverySession {
         tvos = 17.0,
         visionos = 2.1
     )]
-    crate::define_cls!(sym AVCaptureDeviceDiscoverySession or AV_CAPTURE_DEVICE_DISCOVERY_SESSION);
+    crate::define_cls!(sym AVCaptureDeviceDiscoverySession);
 
     #[objc::msg_send(discoverySessionWithDeviceTypes:mediaType:position:)]
     #[objc::available(
@@ -2827,7 +2827,7 @@ impl RotationCoordinator {
     ) -> arc::R<RotationCoordinator>;
 
     #[api::available(macos = 14.0, ios = 17.0, maccatalyst = 17.0, tvos = 17.0)]
-    crate::define_cls!(AV_CAPTURE_DEVICE_ROTATION_COORDINATOR);
+    crate::define_cls!(sym AVCaptureDeviceRotationCoordinator);
 
     #[api::available(macos = 14.0, ios = 17.0, maccatalyst = 17.0, tvos = 17.0)]
     pub fn with_device_preview_layer(
@@ -2870,10 +2870,6 @@ impl ZoomRange {
     /// Note that the zoom ranges are inclusive.
     #[objc::msg_send(containsZoomFactor:)]
     pub fn contains_zoom_factor(&self, zoom_factor: cg::Float) -> bool;
-}
-
-unsafe extern "C" {
-    static AV_CAPTURE_DEVICE_ROTATION_COORDINATOR: &'static objc::Class<RotationCoordinator>;
 }
 
 #[doc(alias = "AVCaptureVideoStabilizationMode")]

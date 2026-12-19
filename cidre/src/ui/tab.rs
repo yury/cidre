@@ -38,7 +38,7 @@ define_obj_type!(
 );
 
 impl Tab {
-    define_cls!(UI_TAB);
+    define_cls!(weak UITab);
 
     #[cfg(feature = "blocks")]
     #[objc::init(initWithTitle:image:identifier:viewControllerProvider:)]
@@ -118,8 +118,4 @@ impl Tab {
 
     #[objc::msg_send(setUserInfo:)]
     pub fn set_user_info(&mut self, val: Option<&ns::Id>);
-}
-
-unsafe extern "C" {
-    static UI_TAB: &'static objc::Class<Tab>;
 }

@@ -46,7 +46,7 @@ define_obj_type!(
 /// other (`ui::OverlayArrangement`).
 impl ArrangementViewController {
     #[api::available(ios = 27.1, tvos = 27.1, visionos = 27.1)]
-    crate::define_cls!(UI_ARRANGEMENT_VIEW_CONTROLLER);
+    crate::define_cls!(sym UIArrangementViewController);
 
     #[objc::init(init)]
     pub fn init(self) -> arc::R<ArrangementViewController>;
@@ -103,8 +103,4 @@ impl ui::ViewController {
     #[objc::msg_send(arrangementViewController)]
     #[objc::available(ios = 27.1, tvos = 27.1, visionos = 27.1)]
     pub fn arrangement_vc(&self) -> Option<arc::R<ArrangementViewController>>;
-}
-
-unsafe extern "C" {
-    static UI_ARRANGEMENT_VIEW_CONTROLLER: &'static objc::Class<ArrangementViewController>;
 }

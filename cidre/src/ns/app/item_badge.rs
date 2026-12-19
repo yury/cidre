@@ -7,7 +7,7 @@ define_obj_type!(
 
 impl ItemBadge {
     #[api::available(macos = 26.0)]
-    crate::define_cls!(NS_ITEM_BADGE);
+    crate::define_cls!(sym NSItemBadge);
 
     #[objc::msg_send(badgeWithCount:)]
     #[objc::available(macos = 26.0)]
@@ -24,8 +24,4 @@ impl ItemBadge {
     #[objc::msg_send(text)]
     #[objc::available(macos = 26.0)]
     pub fn text(&self) -> arc::R<ns::String>;
-}
-
-unsafe extern "C" {
-    static NS_ITEM_BADGE: &'static objc::Class<ItemBadge>;
 }

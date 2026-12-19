@@ -19,6 +19,3 @@ pub use spatial_scaler::SpatialScalerColorProcessingMode;
 
 #[link(name = "MetalFX", kind = "framework")]
 unsafe extern "C" {}
-
-#[cfg(all(feature = "mtl_fx", not(target_env = "sim")))]
-unsafe extern "C" {}

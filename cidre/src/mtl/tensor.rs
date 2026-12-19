@@ -34,7 +34,7 @@ pub const TENSOR_MAX_RANK: usize = 16;
 define_obj_type!(
     #[doc(alias = "MTLTensorExtents")]
     pub TensorExtents(ns::Id),
-    MTL_TENSOR_EXTENTS,
+    sym MTLTensorExtents device_only,
     #[api::available(macos = 26.0, ios = 26.0, tvos = 26.0, visionos = 26.0)]
 );
 
@@ -87,7 +87,7 @@ impl TensorUsage {
 define_obj_type!(
     #[doc(alias = "MTLTensorDescriptor")]
     pub TensorDesc(ns::Id),
-    MTL_TENSOR_DESCRIPTOR,
+    sym MTLTensorDescriptor device_only,
     #[api::available(macos = 26.0, ios = 26.0, tvos = 26.0, visionos = 26.0)]
 );
 
@@ -145,9 +145,7 @@ impl TensorDesc {
 
 define_obj_type!(
     #[doc(alias = "MTLTensor")]
-    pub Tensor(mtl::Res),
-    MTL_TENSOR,
-    #[api::available(macos = 26.0, ios = 26.0, tvos = 26.0, visionos = 26.0)]
+    pub Tensor(mtl::Res)
 );
 
 impl Tensor {
@@ -189,10 +187,4 @@ impl Tensor {
         slice_origin: &mtl::TensorExtents,
         slice_dims: &mtl::TensorExtents,
     );
-}
-
-unsafe extern "C" {
-    static MTL_TENSOR_EXTENTS: &'static objc::Class<TensorExtents>;
-    static MTL_TENSOR_DESCRIPTOR: &'static objc::Class<TensorDesc>;
-    static MTL_TENSOR: &'static objc::Class<Tensor>;
 }

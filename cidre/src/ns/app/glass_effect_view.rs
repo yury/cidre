@@ -15,7 +15,7 @@ define_obj_type!(
 
 impl GlassEffectView {
     #[api::available(macos = 26.0)]
-    crate::define_cls!(NS_GLASS_EFFECT_VIEW);
+    crate::define_cls!(sym NSGlassEffectView);
 
     // NSView's inherited initializer is available whenever allocation succeeds.
     #[objc::init(initWithFrame:)]
@@ -76,7 +76,7 @@ define_obj_type!(
 
 impl GlassEffectContainerView {
     #[api::available(macos = 26.0)]
-    crate::define_cls!(NS_GLASS_EFFECT_CONTAINER_VIEW);
+    crate::define_cls!(sym NSGlassEffectContainerView);
 
     // NSView's inherited initializer is available whenever allocation succeeds.
     #[objc::init(initWithFrame:)]
@@ -103,9 +103,4 @@ impl GlassEffectContainerView {
     #[objc::msg_send(setSpacing:)]
     #[objc::available(macos = 26.0)]
     pub fn set_spacing(&mut self, val: cg::Float);
-}
-
-unsafe extern "C" {
-    static NS_GLASS_EFFECT_VIEW: &'static objc::Class<GlassEffectView>;
-    static NS_GLASS_EFFECT_CONTAINER_VIEW: &'static objc::Class<GlassEffectContainerView>;
 }

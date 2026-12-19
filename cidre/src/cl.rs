@@ -74,6 +74,3 @@ pub use location_updater::UpdateHandler as LocationUpdateHandler;
 
 #[link(name = "CoreLocation", kind = "framework")]
 unsafe extern "C" {}
-
-#[link(name = "cl", kind = "static")]
-unsafe extern "C" {}

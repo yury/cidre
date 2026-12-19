@@ -48,7 +48,7 @@ pub enum IntersectionFnSignature {
 define_obj_type!(
     #[doc(alias = "MTLIntersectionFunctionTableDescriptor")]
     pub Desc(ns::Id),
-    sym MTLIntersectionFunctionTableDescriptor or MTL_INTERSECTION_FUNCTION_TABLE_DESCRIPTOR,
+    sym MTLIntersectionFunctionTableDescriptor,
     #[cfg_attr(target_os = "tvos", crate::api::available(tvos = 16.0))]
 );
 

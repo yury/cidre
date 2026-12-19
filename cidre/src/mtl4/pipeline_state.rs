@@ -57,7 +57,7 @@ pub enum IndirectCmdBufSupportState {
 define_obj_type!(
     #[doc(alias = "MTL4PipelineOptions")]
     pub PipelineOpts(ns::Id),
-    MTL4_PIPELINE_OPTIONS,
+    sym MTL4PipelineOptions device_only,
     #[api::available(macos = 26.0, ios = 26.0, tvos = 26.0, visionos = 26.0)]
 );
 
@@ -93,8 +93,4 @@ impl PipelineDesc {
 
     #[objc::msg_send(setOptions:)]
     pub fn set_opts(&mut self, val: &mtl4::PipelineOpts);
-}
-
-unsafe extern "C" {
-    static MTL4_PIPELINE_OPTIONS: &'static objc::Class<PipelineOpts>;
 }

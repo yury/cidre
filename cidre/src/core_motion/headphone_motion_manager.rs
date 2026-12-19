@@ -3,7 +3,7 @@ use crate::{arc, blocks, core_motion as cm, define_obj_type, ns, objc};
 define_obj_type!(
     #[doc(alias = "CMHeadphoneMotionManager")]
     pub HeadphoneMotionManager(ns::Id),
-    CM_HEADPHONE_MOTION_MANAGER
+    weak CMHeadphoneMotionManager
 );
 
 impl HeadphoneMotionManager {
@@ -65,10 +65,6 @@ define_obj_type!(
 );
 
 impl Delegate for AnyDelegate {}
-
-unsafe extern "C" {
-    static CM_HEADPHONE_MOTION_MANAGER: &'static objc::Class<HeadphoneMotionManager>;
-}
 
 #[cfg(test)]
 mod tests {

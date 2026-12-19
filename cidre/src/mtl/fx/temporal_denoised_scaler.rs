@@ -5,7 +5,7 @@ use super::FrameInterpolatableScaler;
 define_obj_type!(
     #[doc(alias = "MTLFXTemporalDenoisedScalerDescriptor")]
     pub TemporalDenoisedScalerDesc(ns::Id),
-    MTLFX_TEMPORAL_DENOISED_SCALER_DESCRIPTOR,
+    sym MTLFXTemporalDenoisedScalerDescriptor,
     #[api::available(macos = 26.0, ios = 18.0, tvos = 18.0)]
 );
 
@@ -504,9 +504,4 @@ impl TemporalDenoisedScaler {
     #[objc::msg_send(encodeToCommandBuffer:)]
     #[objc::available(macos = 26.0, ios = 18.0)]
     pub fn encode_to_cmd_buf(&self, command_buffer: &mtl::CmdBuf);
-}
-
-unsafe extern "C" {
-    static MTLFX_TEMPORAL_DENOISED_SCALER_DESCRIPTOR:
-        &'static objc::Class<TemporalDenoisedScalerDesc>;
 }

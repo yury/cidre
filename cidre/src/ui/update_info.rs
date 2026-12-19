@@ -10,7 +10,7 @@ define_obj_type!(
 /// in which case such views may have different `ui::UpdateInfo` (e.g. `estimatedPresentationTime` may differ).
 impl UpdateInfo {
     #[api::available(ios = 18.0, tvos = 18.0, visionos = 2.0)]
-    crate::define_cls!(UI_UPDATE_INFO);
+    crate::define_cls!(sym UIUpdateInfo);
 
     #[objc::msg_send(currentUpdateInfoForWindowScene:)]
     #[api::available(ios = 18.0, tvos = 18.0, visionos = 2.0)]
@@ -72,8 +72,4 @@ impl UpdateInfo {
     /// deferral as arbitrary delayed work will potentially interfere with following UI updates.
     #[objc::msg_send(isPerformingLowLatencyPhases)]
     pub fn is_performing_low_latency_phases(&self) -> bool;
-}
-
-unsafe extern "C" {
-    static UI_UPDATE_INFO: &'static objc::Class<UpdateInfo>;
 }

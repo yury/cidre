@@ -17,7 +17,7 @@ define_obj_type!(
 
 impl GlassEffect {
     #[api::available(ios = 26.0, tvos = 26.0)]
-    crate::define_cls!(UI_GLASS_EFFECT);
+    crate::define_cls!(sym UIGlassEffect);
 
     #[objc::msg_send(effectWithStyle:)]
     #[objc::available(ios = 26.0, tvos = 26.0)]
@@ -41,10 +41,6 @@ impl GlassEffect {
     pub fn set_tint_color(&mut self, val: Option<&ui::Color>);
 }
 
-unsafe extern "C" {
-    static UI_GLASS_EFFECT: &'static objc::Class<GlassEffect>;
-}
-
 define_obj_type!(
     /// Renders descendant glass elements together behind its content view.
     #[doc(alias = "UIGlassContainerEffect")]
@@ -53,7 +49,7 @@ define_obj_type!(
 
 impl GlassContainerEffect {
     #[api::available(ios = 26.0, tvos = 26.0)]
-    crate::define_cls!(UI_GLASS_CONTAINER_EFFECT);
+    crate::define_cls!(sym UIGlassContainerEffect);
 
     // NSObject's inherited initializer is available whenever allocation succeeds.
     #[objc::init(init)]
@@ -72,8 +68,4 @@ impl GlassContainerEffect {
     #[objc::msg_send(setSpacing:)]
     #[objc::available(ios = 26.0, tvos = 26.0)]
     pub fn set_spacing(&mut self, val: cg::Float);
-}
-
-unsafe extern "C" {
-    static UI_GLASS_CONTAINER_EFFECT: &'static objc::Class<GlassContainerEffect>;
 }

@@ -7,7 +7,7 @@ define_obj_type!(
     /// An iOS stream output that applies the system camera video effect experience.
     #[doc(alias = "SCVideoEffectOutput")]
     pub VideoEffectOutput(ns::Id),
-    SC_VIDEO_EFFECT_OUTPUT,
+    via sc SCVideoEffectOutput,
     #[api::available(ios = 27.0)]
 );
 
@@ -44,9 +44,4 @@ impl VideoEffectOutput {
             Some(unsafe { Self::alloc()?.init_with_camera_device(device) })
         }
     }
-}
-
-#[cfg(target_os = "ios")]
-unsafe extern "C" {
-    static SC_VIDEO_EFFECT_OUTPUT: &'static objc::Class<VideoEffectOutput>;
 }

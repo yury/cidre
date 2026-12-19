@@ -17,7 +17,7 @@ impl ui::ContentConfiguration for ContentUnavailableCfg {}
 
 impl ContentUnavailableCfg {
     #[api::available(ios = 17.0, tvos = 17.0)]
-    crate::define_cls!(UI_CONTENT_UNAVAILABLE_CONFIGURATION);
+    crate::define_cls!(sym UIContentUnavailableConfiguration);
 
     #[objc::msg_send(emptyConfiguration)]
     #[objc::available(ios = 17.0, tvos = 17.0)]
@@ -104,8 +104,4 @@ impl ContentUnavailableImageProps {
     #[objc::msg_send(setTintColor:)]
     #[objc::available(ios = 17.0, tvos = 17.0)]
     pub fn set_tint_color(&mut self, val: Option<&ui::Color>);
-}
-
-unsafe extern "C" {
-    static UI_CONTENT_UNAVAILABLE_CONFIGURATION: &'static objc::Class<ContentUnavailableCfg>;
 }

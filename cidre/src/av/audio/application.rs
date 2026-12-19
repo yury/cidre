@@ -73,7 +73,7 @@ impl App {
         visionos = 1.0,
         watchos = 10.0
     )]
-    crate::define_cls!(AV_AUDIO_APPLICATION);
+    crate::define_cls!(sym AVAudioApplication);
 
     #[doc(alias = "AVAudioApplicationInputMuteStateChangeNotification")]
     #[doc(alias = "AVAudioApplication.inputMuteStateChangeNotification")]
@@ -233,10 +233,6 @@ unsafe extern "C" {
         watchos = 10.0
     )]
     static AVAudioApplicationMuteStateKey: &'static ns::String;
-}
-
-unsafe extern "C" {
-    static AV_AUDIO_APPLICATION: &'static objc::Class<App>;
 }
 
 #[cfg(test)]

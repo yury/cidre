@@ -73,7 +73,7 @@ impl Slider {
     ) -> arc::R<Slider>;
 
     #[api::available(macos = 15.0, ios = 18.0, maccatalyst = 18.0, tvos = 18.0)]
-    crate::define_cls!(AV_CAPTURE_SLIDER);
+    crate::define_cls!(sym AVCaptureSlider);
 
     #[api::available(macos = 15.0, ios = 18.0, maccatalyst = 18.0, tvos = 18.0)]
     pub fn with_range<'ear>(
@@ -153,8 +153,4 @@ impl Slider {
         queue: &dispatch::Queue,
         action: &mut blocks::EscBlock<fn(new_value: f32)>,
     );
-}
-
-unsafe extern "C" {
-    static AV_CAPTURE_SLIDER: &'static objc::Class<Slider>;
 }

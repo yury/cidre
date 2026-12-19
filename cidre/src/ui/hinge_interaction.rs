@@ -38,7 +38,7 @@ impl ui::Interaction for HingeInteraction {}
 
 impl HingeInteraction {
     #[api::available(ios = 27.1, tvos = 27.1, visionos = 27.1)]
-    crate::define_cls!(UI_HINGE_INTERACTION);
+    crate::define_cls!(sym UIHingeInteraction);
 
     #[cfg(feature = "blocks")]
     #[objc::init(initWithUpdateHandler:)]
@@ -66,8 +66,4 @@ impl HingeInteraction {
     #[objc::msg_send(setEnabled:)]
     #[objc::available(ios = 27.1, tvos = 27.1, visionos = 27.1)]
     pub fn set_enabled(&mut self, val: bool);
-}
-
-unsafe extern "C" {
-    static UI_HINGE_INTERACTION: &'static objc::Class<HingeInteraction>;
 }

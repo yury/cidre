@@ -18,7 +18,7 @@ define_obj_type!(
 );
 
 impl TabGroup {
-    define_cls!(UI_TAB_GROUP);
+    define_cls!(weak UITabGroup);
 
     #[objc::msg_send(setSidebarActions:)]
     #[objc::available(ios = 18.0, visionos = 2.0)]
@@ -51,8 +51,4 @@ impl TabGroup {
     #[objc::msg_send(setIsSidebarDestination:)]
     #[objc::available(ios = 26.0, visionos = 26.0)]
     pub fn set_is_sidebar_destination(&mut self, val: bool);
-}
-
-unsafe extern "C" {
-    static UI_TAB_GROUP: &'static objc::Class<TabGroup>;
 }

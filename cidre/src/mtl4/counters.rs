@@ -34,7 +34,7 @@ pub enum TimestampGranularity {
 define_obj_type!(
     #[doc(alias = "MTL4CounterHeapDescriptor")]
     pub CounterHeapDesc(ns::Id),
-    MTL4_COUNTER_HEAP_DESCRIPTOR,
+    sym MTL4CounterHeapDescriptor device_only,
     #[api::available(macos = 26.0, ios = 26.0, tvos = 26.0, visionos = 26.0)]
 );
 
@@ -79,8 +79,4 @@ impl CounterHeap {
     /// Invalidates a range of entries in this counter heap.
     #[objc::msg_send(invalidateCounterRange:)]
     pub fn invalidate_counter_range(&mut self, range: ns::Range);
-}
-
-unsafe extern "C" {
-    static MTL4_COUNTER_HEAP_DESCRIPTOR: &'static objc::Class<CounterHeapDesc>;
 }

@@ -6,7 +6,10 @@ define_obj_type!(
 );
 
 impl EdrMetadata {
-    define_cls!(CA_EDR_METADATA);
+    #[cfg(not(target_os = "tvos"))]
+    define_cls!(weak CAEDRMetadata);
+    #[cfg(target_os = "tvos")]
+    define_cls!(lookup CAEDRMetadata);
 
     #[objc::msg_send(HDR10MetadataWithDisplayInfo:contentInfo:opticalOutputScale:)]
     pub fn hdr_10_with_display_info(
@@ -28,10 +31,6 @@ impl EdrMetadata {
 
     #[objc::msg_send(isAvailable)]
     pub fn is_available() -> bool;
-}
-
-unsafe extern "C" {
-    static CA_EDR_METADATA: &'static objc::Class<EdrMetadata>;
 }
 
 #[cfg(test)]

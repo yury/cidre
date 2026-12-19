@@ -132,50 +132,6 @@ fn cfg_attr(lines: &[&str], i: usize) -> Option<String> {
     Some(text[..end].to_string())
 }
 
-/// The classes behind pomace symbols: `NS_VIEW = [NSView class];` or
-/// `NS_VIEW = NSClassFromString(@"NSView");`.
-fn pomace_symbols(dir: &Path) -> HashMap<String, String> {
-    let mut map = HashMap::new();
-    let mut files = Vec::new();
-    fn walk(dir: &Path, out: &mut Vec<PathBuf>) {
-        for entry in fs::read_dir(dir).unwrap() {
-            let path = entry.unwrap().path();
-            if path.is_dir() {
-                walk(&path, out);
-            } else if path.extension().is_some_and(|e| e == "h" || e == "m") {
-                out.push(path);
-            }
-        }
-    }
-    walk(dir, &mut files);
-    for file in files {
-        for line in fs::read_to_string(&file).unwrap().lines() {
-            let t = line.trim();
-            let Some((sym, rest)) = t.split_once(" = ") else {
-                continue;
-            };
-            let sym = sym.trim();
-            if !sym
-                .chars()
-                .all(|c| c.is_ascii_uppercase() || c.is_ascii_digit() || c == '_')
-            {
-                continue;
-            }
-            let class = if let Some(r) = rest.strip_prefix('[') {
-                r.split_whitespace().next()
-            } else if let Some(r) = rest.strip_prefix("NSClassFromString(@\"") {
-                r.split('"').next()
-            } else {
-                None
-            };
-            if let Some(class) = class {
-                map.insert(sym.to_string(), class.to_string());
-            }
-        }
-    }
-    map
-}
-
 fn rust_files(dir: &Path, out: &mut Vec<PathBuf>) {
     for entry in fs::read_dir(dir).unwrap() {
         let path = entry.unwrap().path();
@@ -202,11 +158,8 @@ fn doc_alias(line: &str) -> Option<String> {
 }
 
 /// The Rust type names defined in `lines` with their Objective-C class,
-/// taken from the doc alias or the pomace symbol of their `define_obj_type!`.
-fn aliases(
-    lines: &[&str],
-    symbols: &HashMap<String, String>,
-) -> (HashMap<String, String>, std::collections::HashSet<String>) {
+/// taken from the doc alias or the class name of their `define_obj_type!`.
+fn aliases(lines: &[&str]) -> (HashMap<String, String>, std::collections::HashSet<String>) {
     let mut map = HashMap::new();
     let mut names = std::collections::HashSet::new();
     let mut pending: Option<String> = None;
@@ -220,8 +173,12 @@ fn aliases(
                 current_impl = Some(name);
             }
         }
-        if let Some(rest) = t.strip_prefix("define_cls!(") {
-            if let (Some(name), Some(class)) = (&current_impl, symbol_class(rest, symbols)) {
+        if let Some(rest) = t
+            .strip_prefix("crate::")
+            .unwrap_or(t)
+            .strip_prefix("define_cls!(")
+        {
+            if let (Some(name), Some(class)) = (&current_impl, symbol_class(rest)) {
                 map.entry(name.clone()).or_insert(class);
             }
             continue;
@@ -236,7 +193,7 @@ fn aliases(
             if rest.trim().is_empty() {
                 continue;
             }
-            // Single line form: `define_obj_type!(pub Name(Base), SYMBOL);`
+            // Single line form: `define_obj_type!(pub Name(Base), sym NSName);`
             let name = rest
                 .trim_start_matches("pub ")
                 .split(|c: char| !(c.is_alphanumeric() || c == '_'))
@@ -244,15 +201,15 @@ fn aliases(
                 .unwrap_or("")
                 .to_string();
             names.insert(name.clone());
-            if let Some(class) = symbol_class(rest, symbols) {
+            if let Some(class) = symbol_class(rest) {
                 map.insert(name, class);
             }
             in_define = false;
             continue;
         }
         if in_define && defined.is_some() {
-            // Trailing lines of the block: look for the pomace symbol.
-            if let Some(class) = symbol_class(t, symbols) {
+            // Trailing lines of the block: look for the class name.
+            if let Some(class) = symbol_class(t) {
                 map.entry(defined.clone().unwrap()).or_insert(class);
             }
             if t.starts_with(");") || t.ends_with(");") || t == "}" {
@@ -285,7 +242,7 @@ fn aliases(
             names.insert(name.clone());
             if let Some(alias) = pending.take() {
                 map.insert(name.clone(), alias);
-            } else if let Some(class) = symbol_class(t, symbols) {
+            } else if let Some(class) = symbol_class(t) {
                 map.insert(name.clone(), class);
             }
             if t.ends_with(");") {
@@ -313,24 +270,19 @@ fn aliases(
     (map, names)
 }
 
-/// The class named by `sym NSName` in `text`, or else of the first pomace symbol mentioned in it.
-fn symbol_class(text: &str, symbols: &HashMap<String, String>) -> Option<String> {
-    for (i, _) in text.match_indices("sym ") {
-        if text[..i].ends_with(|c: char| c.is_alphanumeric() || c == '_') {
-            continue;
-        }
-        let name: String = text[i + 4..]
-            .trim_start()
-            .chars()
-            .take_while(|c| c.is_alphanumeric() || *c == '_')
-            .collect();
-        if !name.is_empty() {
-            return Some(name);
+/// Extract the class from the binding macro arguments.
+fn symbol_class(text: &str) -> Option<String> {
+    let mut words = text
+        .split(|c: char| !c.is_alphanumeric() && c != '_')
+        .filter(|s| !s.is_empty());
+    while let Some(word) = words.next() {
+        match word {
+            "sym" | "weak" | "lookup" => return words.next().map(str::to_string),
+            "via" => return words.nth(1).map(str::to_string),
+            _ => {}
         }
     }
-    text.split(|c: char| !(c.is_ascii_uppercase() || c.is_ascii_digit() || c == '_'))
-        .filter(|w| w.len() > 2 && w.contains('_'))
-        .find_map(|w| symbols.get(w).cloned())
+    None
 }
 
 /// The receiver type of an `impl` header, without generics or paths.
@@ -378,14 +330,10 @@ fn impl_type(header: &str) -> Target {
     }
 }
 
-fn collect(
-    file: &Path,
-    symbols: &HashMap<String, String>,
-    global: &HashMap<String, Option<String>>,
-) -> Vec<Send> {
+fn collect(file: &Path, global: &HashMap<String, Option<String>>) -> Vec<Send> {
     let text = fs::read_to_string(file).unwrap();
     let lines: Vec<&str> = text.lines().collect();
-    let (mut aliases, names) = aliases(&lines, symbols);
+    let (mut aliases, names) = aliases(&lines);
     for (name, class) in global {
         if let (Some(class), false) = (class, names.contains(name)) {
             aliases.entry(name.clone()).or_insert(class.clone());
@@ -717,8 +665,11 @@ fn selectors_exist() {
     files.retain(|f| !skipped.iter().any(|s| f == s || f.starts_with(s)));
 
     let verbose = std::env::var_os("CIDRE_AUDIT_VERBOSE").is_some();
+    // AppKit installs some accessors lazily on the first instance. A button
+    // initializes both NSButton (borderShape) and NSView (additionalSafeAreaInsets).
+    #[cfg(all(target_os = "macos", feature = "app"))]
+    drop(crate::ns::Button::new());
     let hierarchy = Hierarchy::load();
-    let symbols = pomace_symbols(&Path::new(env!("CARGO_MANIFEST_DIR")).join("pomace"));
 
     // Types are often extended from other files, so aliases are crate-wide
     // as long as the name is unambiguous.
@@ -726,7 +677,7 @@ fn selectors_exist() {
     for file in &files {
         let text = fs::read_to_string(file).unwrap();
         let lines: Vec<&str> = text.lines().collect();
-        for (name, class) in aliases(&lines, &symbols).0 {
+        for (name, class) in aliases(&lines).0 {
             global
                 .entry(name)
                 .and_modify(|c| {
@@ -744,7 +695,7 @@ fn selectors_exist() {
     let mut unresolved = std::collections::BTreeMap::<String, usize>::new();
 
     for file in &files {
-        for send in collect(file, &symbols, &global) {
+        for send in collect(file, &global) {
             let sel = unsafe { sel_reg_name(cstr(&send.sel).as_ptr()) };
             match &send.target {
                 Target::Type(class) => {

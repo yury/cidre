@@ -60,7 +60,7 @@ define_obj_type!(
 
 impl CaptureDeviceDirectionCoordinator {
     #[api::available(ios = 27.1, maccatalyst = 27.1)]
-    crate::define_cls!(AV_CAPTURE_DEVICE_DIRECTION_COORDINATOR);
+    crate::define_cls!(sym AVCaptureDeviceDirectionCoordinator);
 
     /// Initialize on the main thread only. The change handler is called on
     /// the main queue whenever the set of forward or backward facing video
@@ -89,9 +89,4 @@ impl CaptureDeviceDirectionCoordinator {
     #[objc::msg_send(deviceDirections)]
     #[objc::available(ios = 27.1, maccatalyst = 27.1)]
     pub fn device_directions(&self) -> arc::R<CaptureDeviceDirectionMap>;
-}
-
-unsafe extern "C" {
-    static AV_CAPTURE_DEVICE_DIRECTION_COORDINATOR:
-        &'static objc::Class<CaptureDeviceDirectionCoordinator>;
 }

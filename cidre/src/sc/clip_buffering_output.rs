@@ -64,7 +64,7 @@ impl ClipBufferingOutput {
         visionos = 27.0,
         tvos = 27.0
     )]
-    crate::define_cls!(SC_CLIP_BUFFERING_OUTPUT);
+    crate::define_cls!(via sc SCClipBufferingOutput);
 
     #[inline]
     /// Creates a clip buffering output and installs the given delegate.
@@ -192,8 +192,4 @@ impl ClipBufferingOutput {
         }
         future.await
     }
-}
-
-unsafe extern "C" {
-    static SC_CLIP_BUFFERING_OUTPUT: &'static objc::Class<ClipBufferingOutput>;
 }

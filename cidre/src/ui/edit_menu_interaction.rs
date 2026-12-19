@@ -21,7 +21,7 @@ define_obj_type!(
 
 impl EditMenuCfg {
     #[api::available(ios = 16.0)]
-    crate::define_cls!(UI_EDIT_MENU_CONFIGURATION);
+    crate::define_cls!(sym UIEditMenuConfiguration);
 
     #[objc::msg_send(configurationWithIdentifier:sourcePoint:)]
     #[objc::available(ios = 16.0)]
@@ -51,7 +51,7 @@ impl ui::Interaction for EditMenuInteraction {}
 
 impl EditMenuInteraction {
     #[api::available(ios = 16.0)]
-    crate::define_cls!(UI_EDIT_MENU_INTERACTION);
+    crate::define_cls!(sym UIEditMenuInteraction);
 
     #[objc::init(initWithDelegate:)]
     pub fn init_with_delegate<D: EditMenuInteractionDelegate>(
@@ -130,11 +130,6 @@ define_obj_type!(
 );
 
 impl EditMenuInteractionDelegate for AnyEditMenuInteractionDelegate {}
-
-unsafe extern "C" {
-    static UI_EDIT_MENU_CONFIGURATION: &'static objc::Class<EditMenuCfg>;
-    static UI_EDIT_MENU_INTERACTION: &'static objc::Class<EditMenuInteraction>;
-}
 
 #[cfg(test)]
 mod tests {

@@ -118,6 +118,3 @@ unsafe extern "C" {}
 
 #[link(name = "CoreImage", kind = "framework")]
 unsafe extern "C" {}
-
-#[link(name = "vn", kind = "static")]
-unsafe extern "C" {}

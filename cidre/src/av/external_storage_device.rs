@@ -10,7 +10,7 @@ define_obj_type!(
 
 impl Device {
     #[api::available(macos = 14.0, maccatalyst = 17.0, ios = 17.0, tvos = 17.0)]
-    crate::define_cls!(AV_EXTERNAL_STORAGE_DEVICE);
+    crate::define_cls!(sym AVExternalStorageDevice);
 
     /// Display name of the external storage device.
     ///
@@ -93,7 +93,7 @@ define_obj_type!(
 
 impl DiscoverySession {
     #[api::available(macos = 14.0, maccatalyst = 17.0, ios = 17.0, tvos = 17.0)]
-    crate::define_cls!(AV_EXTERNAL_STORAGE_DEVICE_DISCOVERY_SESSION);
+    crate::define_cls!(sym AVExternalStorageDeviceDiscoverySession);
 
     #[objc::msg_send(sharedSession)]
     #[api::available(macos = 14.0, maccatalyst = 17.0, ios = 17.0, tvos = 17.0)]
@@ -105,11 +105,6 @@ impl DiscoverySession {
     #[objc::msg_send(isSupported)]
     #[api::available(macos = 14.0, maccatalyst = 17.0, ios = 17.0, tvos = 17.0)]
     pub fn is_supported() -> bool;
-}
-
-unsafe extern "C" {
-    static AV_EXTERNAL_STORAGE_DEVICE: &'static objc::Class<Device>;
-    static AV_EXTERNAL_STORAGE_DEVICE_DISCOVERY_SESSION: &'static objc::Class<DiscoverySession>;
 }
 
 #[cfg(test)]

@@ -28,6 +28,10 @@
 - [ ] watchOS
 - [ ] visionOS
 
+### Building Cidre
+
+Cidre uses Rust and the Apple SDK for framework linking. It builds without compiling Objective-C source files or an Xcode project. Keep Cargo's default `panic = "unwind"` in apps that use `objc::try_catch`, `ns::try_catch` or APIs that catch Objective-C exceptions. With `panic = "abort"`, an exception crossing a Rust frame can terminate the process before the handler runs.
+
 ### iOS devices runner
 
 Run tests on your iPhone or iPad.

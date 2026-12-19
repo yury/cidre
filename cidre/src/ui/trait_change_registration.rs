@@ -19,45 +19,42 @@ pub type TraitChangeHandler = blocks::EscBlock<fn(env: &ns::Id, previous: &ui::T
 pub mod traits {
     use crate::{ns, objc};
 
+    macro_rules! trait_class {
+        ($name:ident) => {{
+            let ptr = crate::weak_class_ptr!($name);
+            unsafe { ptr.cast::<objc::Class<ns::Id>>().as_ref() }
+        }};
+    }
+
     #[doc(alias = "UITraitHorizontalSizeClass")]
     pub fn horizontal_size_class() -> &'static objc::Class<ns::Id> {
-        unsafe { UI_TRAIT_HORIZONTAL_SIZE_CLASS }
+        trait_class!(UITraitHorizontalSizeClass).expect("UITraitHorizontalSizeClass unavailable")
     }
 
     #[doc(alias = "UITraitVerticalSizeClass")]
     pub fn vertical_size_class() -> &'static objc::Class<ns::Id> {
-        unsafe { UI_TRAIT_VERTICAL_SIZE_CLASS }
+        trait_class!(UITraitVerticalSizeClass).expect("UITraitVerticalSizeClass unavailable")
     }
 
     #[doc(alias = "UITraitUserInterfaceStyle")]
     pub fn ui_style() -> &'static objc::Class<ns::Id> {
-        unsafe { UI_TRAIT_USER_INTERFACE_STYLE }
+        trait_class!(UITraitUserInterfaceStyle).expect("UITraitUserInterfaceStyle unavailable")
     }
 
     #[doc(alias = "UITraitLayoutDirection")]
     pub fn layout_direction() -> &'static objc::Class<ns::Id> {
-        unsafe { UI_TRAIT_LAYOUT_DIRECTION }
+        trait_class!(UITraitLayoutDirection).expect("UITraitLayoutDirection unavailable")
     }
 
     #[doc(alias = "UITraitDisplayScale")]
     pub fn display_scale() -> &'static objc::Class<ns::Id> {
-        unsafe { UI_TRAIT_DISPLAY_SCALE }
+        trait_class!(UITraitDisplayScale).expect("UITraitDisplayScale unavailable")
     }
 
     /// iOS 26; `None` before that.
     #[doc(alias = "UITraitTabAccessoryEnvironment")]
     pub fn tab_accessory_env() -> Option<&'static objc::Class<ns::Id>> {
-        let cls: *const objc::Class<ns::Id> = unsafe { UI_TRAIT_TAB_ACCESSORY_ENVIRONMENT };
-        unsafe { cls.as_ref() }
-    }
-
-    unsafe extern "C" {
-        static UI_TRAIT_HORIZONTAL_SIZE_CLASS: &'static objc::Class<ns::Id>;
-        static UI_TRAIT_VERTICAL_SIZE_CLASS: &'static objc::Class<ns::Id>;
-        static UI_TRAIT_USER_INTERFACE_STYLE: &'static objc::Class<ns::Id>;
-        static UI_TRAIT_LAYOUT_DIRECTION: &'static objc::Class<ns::Id>;
-        static UI_TRAIT_DISPLAY_SCALE: &'static objc::Class<ns::Id>;
-        static UI_TRAIT_TAB_ACCESSORY_ENVIRONMENT: *const objc::Class<ns::Id>;
+        trait_class!(UITraitTabAccessoryEnvironment)
     }
 }
 

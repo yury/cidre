@@ -22,7 +22,7 @@ define_obj_type!(
 
 impl ViewLayoutRegion {
     #[api::available(ios = 26.0, tvos = 26.0, visionos = 26.0)]
-    crate::define_cls!(UI_VIEW_LAYOUT_REGION);
+    crate::define_cls!(sym UIViewLayoutRegion);
 
     #[objc::msg_send(safeAreaLayoutRegionWithCornerAdaptation:)]
     #[objc::available(ios = 26.0, tvos = 26.0, visionos = 26.0)]
@@ -52,10 +52,6 @@ impl ViewLayoutRegion {
         edge: ui::DirectionalRectEdge,
         extent: cg::Float,
     ) -> arc::R<Self>;
-}
-
-unsafe extern "C" {
-    static UI_VIEW_LAYOUT_REGION: &'static objc::Class<ViewLayoutRegion>;
 }
 
 #[cfg(test)]

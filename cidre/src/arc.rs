@@ -297,6 +297,11 @@ impl<T: objc::Obj> Weak<T> {
 
     #[inline]
     pub fn from_retained(val: &Retained<T>) -> Self {
+        Self::from_obj(val)
+    }
+
+    #[inline]
+    pub fn from_obj(val: &T) -> Self {
         let mut slot = Box::new(std::ptr::null_mut());
         unsafe {
             objc::objc_storeWeak(&mut *slot, Some(val.as_id_ref()));

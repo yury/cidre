@@ -62,6 +62,3 @@ pub use capture_device_direction_coordinator::CaptureDeviceDirectionMap;
 
 #[link(name = "AVKit", kind = "framework")]
 unsafe extern "C" {}
-
-#[link(name = "av_kit", kind = "static")]
-unsafe extern "C" {}

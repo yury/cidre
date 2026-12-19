@@ -78,7 +78,7 @@ impl RecordingEditor {
         visionos = 27.0,
         tvos = 27.0
     )]
-    crate::define_cls!(SC_RECORDING_EDITOR);
+    crate::define_cls!(via sc SCRecordingEditor);
 
     #[inline]
     /// Creates an editor for a recording file URL.
@@ -232,8 +232,4 @@ impl RecordingEditor {
         unsafe { self.present_from_window_scene_mode_ch(window_scene, mode, Some(&mut block)) };
         future.await
     }
-}
-
-unsafe extern "C" {
-    static SC_RECORDING_EDITOR: &'static objc::Class<RecordingEditor>;
 }

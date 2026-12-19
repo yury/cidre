@@ -7,7 +7,7 @@ define_obj_type!(
     /// Configuration for recording stream content to a movie file.
     #[doc(alias = "SCRecordingOutputConfiguration")]
     pub RecordingOutputCfg(ns::Id),
-    SC_RECORDING_OUTPUT_CONFIGURATION,
+    via sc SCRecordingOutputConfiguration,
     #[api::available(
         macos = 15.0,
         maccatalyst = 18.2,
@@ -101,7 +101,7 @@ impl RecordingOutput {
         visionos = 27.0,
         tvos = 27.0
     )]
-    crate::define_cls!(SC_RECORDING_OUTPUT);
+    crate::define_cls!(via sc SCRecordingOutput);
 
     /// Indicates current duration of recording to the output file.
     #[cfg(feature = "cm")]
@@ -124,11 +124,6 @@ impl RecordingOutput {
     pub fn with_cfg(cfg: &RecordingOutputCfg, delegate: &impl Delegate) -> arc::R<Self> {
         Self::alloc().init_with_cfg_delegate(cfg, delegate)
     }
-}
-
-unsafe extern "C" {
-    static SC_RECORDING_OUTPUT_CONFIGURATION: &'static objc::Class<RecordingOutputCfg>;
-    static SC_RECORDING_OUTPUT: &'static objc::Class<RecordingOutput>;
 }
 
 #[cfg(all(test, target_os = "macos"))]

@@ -3,7 +3,7 @@ use crate::{api, arc, define_obj_type, mtl, ns, objc};
 define_obj_type!(
     #[doc(alias = "MTL4RenderPassDescriptor")]
     pub RenderPassDesc(ns::Id),
-    MTL4_RENDER_PASS_DESCRIPTOR,
+    sym MTL4RenderPassDescriptor device_only,
     #[api::available(macos = 26.0, ios = 26.0, maccatalyst = 26.0, tvos = 26.0, visionos = 26.0)]
 );
 
@@ -121,8 +121,4 @@ impl RenderPassDesc {
     /// Controls if the render pass supports color attachment mapping.
     #[objc::msg_send(setSupportColorAttachmentMapping:)]
     pub fn set_support_color_attach_mapping(&mut self, val: bool);
-}
-
-unsafe extern "C" {
-    static MTL4_RENDER_PASS_DESCRIPTOR: &'static objc::Class<RenderPassDesc>;
 }

@@ -9,7 +9,7 @@ define_obj_type!(
 
 impl SceneAccessory {
     #[api::available(ios = 27.0)]
-    crate::define_cls!(UI_SCENE_ACCESSORY);
+    crate::define_cls!(sym UISceneAccessory);
 
     #[objc::msg_send(externalNonInteractiveSceneAccessoryWithConfiguration:)]
     #[objc::available(ios = 27.0)]
@@ -33,8 +33,4 @@ impl SceneAccessory {
         scene_cfg: &ui::SceneCfg,
         user_info: &ns::Id,
     ) -> arc::R<Self>;
-}
-
-unsafe extern "C" {
-    static UI_SCENE_ACCESSORY: &'static objc::Class<SceneAccessory>;
 }

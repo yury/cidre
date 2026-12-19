@@ -84,7 +84,7 @@ define_obj_type!(
     /// What a responder answers a responder-based deferred element with.
     #[doc(alias = "UIDeferredMenuElementProvider")]
     pub DeferredMenuElementProvider(ns::Id),
-    UI_DEFERRED_MENU_ELEMENT_PROVIDER
+    weak UIDeferredMenuElementProvider
 );
 
 impl DeferredMenuElementProvider {
@@ -94,8 +94,4 @@ impl DeferredMenuElementProvider {
     pub fn with_element_provider_block(
         provider: &mut DeferredMenuElementProviderBlock,
     ) -> arc::R<Self>;
-}
-
-unsafe extern "C" {
-    static UI_DEFERRED_MENU_ELEMENT_PROVIDER: &'static objc::Class<DeferredMenuElementProvider>;
 }

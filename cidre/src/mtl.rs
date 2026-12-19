@@ -462,8 +462,5 @@ macro_rules! define_mtl {
 #[link(name = "Metal", kind = "framework")]
 unsafe extern "C" {}
 
-#[link(name = "mtl", kind = "static")]
-unsafe extern "C" {}
-
 #[cfg(all(feature = "mtl_fx", not(target_os = "tvos"), not(target_env = "sim")))]
 pub mod fx;

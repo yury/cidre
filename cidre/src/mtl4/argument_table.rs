@@ -3,7 +3,7 @@ use crate::{api, arc, define_obj_type, mtl, ns, objc};
 define_obj_type!(
     #[doc(alias = "MTL4ArgumentTableDescriptor")]
     pub ArgTableDesc(ns::Id),
-    MTL4_ARGUMENT_TABLE_DESCRIPTOR,
+    sym MTL4ArgumentTableDescriptor device_only,
     #[api::available(macos = 26.0, ios = 26.0, tvos = 26.0, visionos = 26.0)]
 );
 
@@ -80,8 +80,4 @@ impl ArgTable {
 
     #[objc::msg_send(label)]
     pub fn label(&self) -> Option<arc::R<ns::String>>;
-}
-
-unsafe extern "C" {
-    static MTL4_ARGUMENT_TABLE_DESCRIPTOR: &'static objc::Class<ArgTableDesc>;
 }

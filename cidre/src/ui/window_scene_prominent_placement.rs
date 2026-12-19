@@ -11,14 +11,9 @@ define_obj_type!(
 #[cfg(target_os = "ios")]
 impl WindowSceneProminentPlacement {
     #[objc::available(ios = 17.0)]
-    crate::define_cls!(UI_WINDOW_SCENE_PROMINENT_PLACEMENT);
+    crate::define_cls!(sym UIWindowSceneProminentPlacement);
 
     #[objc::msg_send(prominentPlacement)]
     #[objc::available(ios = 17.0)]
     pub fn new() -> arc::R<Self>;
-}
-
-#[cfg(target_os = "ios")]
-unsafe extern "C" {
-    static UI_WINDOW_SCENE_PROMINENT_PLACEMENT: &'static objc::Class<WindowSceneProminentPlacement>;
 }

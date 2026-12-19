@@ -260,9 +260,6 @@ impl Graph {
     ) -> arc::R<TensorDataDictionary>;
 }
 
-#[link(name = "mpsg", kind = "static")]
-unsafe extern "C" {}
-
 #[cfg(not(target_os = "watchos"))]
 #[link(name = "MetalPerformanceShadersGraph", kind = "framework")]
 unsafe extern "C" {}

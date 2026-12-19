@@ -4,7 +4,7 @@ use crate::{api, arc, define_obj_type, mtl, mtl4, ns, objc};
 define_obj_type!(
     #[doc(alias = "MTLFXFrameInterpolatorDescriptor")]
     pub FrameInterpolatorDesc(ns::Id),
-    MTLFX_FRAME_INTERPOLATOR_DESCRIPTOR,
+    sym MTLFXFrameInterpolatorDescriptor,
     #[api::available(macos = 26.0, ios = 26.0, tvos = 26.0)]
 );
 
@@ -264,8 +264,4 @@ impl FrameInterpolator {
     #[objc::msg_send(encodeToCommandBuffer:)]
     #[objc::available(macos = 26.0, ios = 26.0)]
     pub fn encode_to_cmd_buf(&self, command_buffer: &mtl::CmdBuf);
-}
-
-unsafe extern "C" {
-    static MTLFX_FRAME_INTERPOLATOR_DESCRIPTOR: &'static objc::Class<FrameInterpolatorDesc>;
 }

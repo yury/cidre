@@ -8,7 +8,7 @@ define_obj_type!(
 /// How a child is placed in an overlay arrangement.
 impl OverlayArrangementViewProps {
     #[api::available(ios = 27.1, tvos = 27.1, visionos = 27.1)]
-    crate::define_cls!(UI_OVERLAY_ARRANGEMENT_VIEW_PROPERTIES);
+    crate::define_cls!(sym UIOverlayArrangementViewProperties);
 
     #[objc::init(init)]
     pub fn init(self) -> arc::R<OverlayArrangementViewProps>;
@@ -36,7 +36,7 @@ define_obj_type!(
 /// One child over the other, attached to an edge.
 impl OverlayArrangement {
     #[api::available(ios = 27.1, tvos = 27.1, visionos = 27.1)]
-    crate::define_cls!(UI_OVERLAY_ARRANGEMENT);
+    crate::define_cls!(sym UIOverlayArrangement);
 
     #[objc::msg_send(overlayArrangement)]
     #[objc::available(ios = 27.1, tvos = 27.1, visionos = 27.1)]
@@ -62,10 +62,4 @@ impl OverlayArrangement {
         props: &OverlayArrangementViewProps,
         placement: ui::ArrangementViewPlacement,
     );
-}
-
-unsafe extern "C" {
-    static UI_OVERLAY_ARRANGEMENT_VIEW_PROPERTIES:
-        &'static objc::Class<OverlayArrangementViewProps>;
-    static UI_OVERLAY_ARRANGEMENT: &'static objc::Class<OverlayArrangement>;
 }

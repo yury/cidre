@@ -37,7 +37,7 @@ define_obj_type!(
 
 impl Update {
     #[objc::available(macos = 14.0, ios = 17.0, tvos = 17.0, watchos = 10.0, visionos = 1.0)]
-    crate::define_cls!(CL_UPDATE);
+    crate::define_cls!(sym CLUpdate);
 
     #[objc::msg_send(authorizationDenied)]
     #[objc::available(macos = 15.0, ios = 18.0, tvos = 18.0, watchos = 11.0)]
@@ -90,7 +90,7 @@ define_obj_type!(
 
 impl LocationUpdater {
     #[objc::available(macos = 14.0, ios = 17.0, tvos = 17.0, watchos = 10.0, visionos = 1.0)]
-    crate::define_cls!(CL_LOCATION_UPDATER);
+    crate::define_cls!(sym CLLocationUpdater);
 
     #[cfg(all(feature = "blocks", feature = "dispatch"))]
     #[objc::msg_send(liveUpdaterWithQueue:handler:)]
@@ -141,9 +141,4 @@ impl LocationUpdater {
     #[objc::msg_send(invalidate)]
     #[objc::available(macos = 14.0, ios = 17.0, watchos = 10.0, visionos = 1.0)]
     pub fn invalidate(&mut self);
-}
-
-unsafe extern "C" {
-    static CL_UPDATE: &'static objc::Class<Update>;
-    static CL_LOCATION_UPDATER: &'static objc::Class<LocationUpdater>;
 }

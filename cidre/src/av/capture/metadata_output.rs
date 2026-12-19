@@ -37,7 +37,7 @@ crate::define_cls_init!(MetadataOutput, sym AVCaptureMetadataOutput);
 
 #[cfg(not(target_os = "ios"))]
 #[api::available(macos = 13.0, tvos = 17.0)]
-crate::define_cls_init!(MetadataOutput, AV_CAPTURE_METADATA_OUTPUT);
+crate::define_cls_init!(MetadataOutput, sym AVCaptureMetadataOutput);
 
 impl MetadataOutput {
     #[cfg(feature = "dispatch")]
@@ -56,11 +56,6 @@ impl MetadataOutput {
 
     #[objc::msg_send(setRectOfInterest:)]
     pub fn set_rect_of_interest(&mut self, value: cg::Rect);
-}
-
-#[cfg(not(target_os = "ios"))]
-unsafe extern "C" {
-    static AV_CAPTURE_METADATA_OUTPUT: &'static objc::Class<MetadataOutput>;
 }
 
 #[cfg(test)]

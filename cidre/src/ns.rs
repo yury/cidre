@@ -420,9 +420,8 @@ pub use ordered_collection_difference::OrderedCollectionDiffCalcOpts;
 pub use ordered_collection_difference::OrderedCollectionDiffInverseOpts;
 
 pub fn log_string(str: &crate::ns::String) {
-    unsafe {
-        cidre_log(str);
-    }
+    let format = crate::ns::str!(c"%@");
+    unsafe { NSLog(format, str as *const crate::ns::String) }
 }
 
 #[macro_export]
@@ -436,9 +435,8 @@ macro_rules! log {
 
 pub use log;
 
-#[link(name = "ns", kind = "static")]
 unsafe extern "C" {
-    fn cidre_log(str: &crate::ns::String);
+    fn NSLog(format: &crate::ns::String, ...);
 }
 
 /// App Kit

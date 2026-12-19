@@ -8,7 +8,7 @@ define_obj_type!(
 /// A width or a height of a child in a split arrangement.
 impl SplitArrangementDimension {
     #[api::available(ios = 27.1, tvos = 27.1, visionos = 27.1)]
-    crate::define_cls!(UI_SPLIT_ARRANGEMENT_DIMENSION);
+    crate::define_cls!(sym UISplitArrangementDimension);
 
     #[objc::msg_send(automaticDimension)]
     #[objc::available(ios = 27.1, tvos = 27.1, visionos = 27.1)]
@@ -36,7 +36,7 @@ define_obj_type!(
 /// The minimum, preferred and maximum of a dimension.
 impl SplitArrangementDimensionRange {
     #[api::available(ios = 27.1, tvos = 27.1, visionos = 27.1)]
-    crate::define_cls!(UI_SPLIT_ARRANGEMENT_DIMENSION_RANGE);
+    crate::define_cls!(sym UISplitArrangementDimensionRange);
 
     #[objc::init(init)]
     pub fn init(self) -> arc::R<SplitArrangementDimensionRange>;
@@ -79,7 +79,7 @@ define_obj_type!(
 /// How a child is sized in a split arrangement.
 impl SplitArrangementViewProps {
     #[api::available(ios = 27.1, tvos = 27.1, visionos = 27.1)]
-    crate::define_cls!(UI_SPLIT_ARRANGEMENT_VIEW_PROPERTIES);
+    crate::define_cls!(sym UISplitArrangementViewProperties);
 
     #[objc::init(init)]
     pub fn init(self) -> arc::R<SplitArrangementViewProps>;
@@ -123,7 +123,7 @@ define_obj_type!(
 /// The primary and the secondary child side by side, along the axes.
 impl SplitArrangement {
     #[api::available(ios = 27.1, tvos = 27.1, visionos = 27.1)]
-    crate::define_cls!(UI_SPLIT_ARRANGEMENT);
+    crate::define_cls!(sym UISplitArrangement);
 
     #[objc::msg_send(splitArrangement)]
     #[objc::available(ios = 27.1, tvos = 27.1, visionos = 27.1)]
@@ -149,12 +149,4 @@ impl SplitArrangement {
         props: &SplitArrangementViewProps,
         placement: ui::ArrangementViewPlacement,
     );
-}
-
-unsafe extern "C" {
-    static UI_SPLIT_ARRANGEMENT_DIMENSION: &'static objc::Class<SplitArrangementDimension>;
-    static UI_SPLIT_ARRANGEMENT_DIMENSION_RANGE:
-        &'static objc::Class<SplitArrangementDimensionRange>;
-    static UI_SPLIT_ARRANGEMENT_VIEW_PROPERTIES: &'static objc::Class<SplitArrangementViewProps>;
-    static UI_SPLIT_ARRANGEMENT: &'static objc::Class<SplitArrangement>;
 }

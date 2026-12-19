@@ -120,10 +120,6 @@ impl std::fmt::Display for Window {
     }
 }
 
-unsafe extern "C" {
-    static SC_SHAREABLE_CONTENT: &'static objc::Class<ShareableContent>;
-}
-
 define_obj_type!(
     /// A snapshot of content that ScreenCaptureKit can share or capture.
     #[doc(alias = "SCShareableContent")]
@@ -133,7 +129,7 @@ define_obj_type!(
 unsafe impl Send for ShareableContent {}
 
 impl ShareableContent {
-    define_cls!(SC_SHAREABLE_CONTENT);
+    define_cls!(via sc SCShareableContent);
 
     /// The shareable windows in this snapshot.
     #[objc::msg_send(windows)]

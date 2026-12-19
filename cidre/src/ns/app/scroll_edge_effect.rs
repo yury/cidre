@@ -7,7 +7,7 @@ define_obj_type!(
 
 impl ScrollEdgeEffectStyle {
     #[api::available(macos = 26.1)]
-    crate::define_cls!(NS_SCROLL_EDGE_EFFECT_STYLE);
+    crate::define_cls!(sym NSScrollEdgeEffectStyle);
 
     #[objc::msg_send(automaticStyle)]
     #[objc::available(macos = 26.1)]
@@ -20,8 +20,4 @@ impl ScrollEdgeEffectStyle {
     #[objc::msg_send(hardStyle)]
     #[objc::available(macos = 26.1)]
     pub fn hard() -> arc::R<Self>;
-}
-
-unsafe extern "C" {
-    static NS_SCROLL_EDGE_EFFECT_STYLE: &'static objc::Class<ScrollEdgeEffectStyle>;
 }

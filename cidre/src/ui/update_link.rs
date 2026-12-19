@@ -11,7 +11,7 @@ define_obj_type!(
 /// Allows to formally participate in UI updates and influence UI update behavior.
 impl UpdateLink {
     #[api::available(ios = 18.0, tvos = 18.0, visionos = 2.0)]
-    crate::define_cls!(UI_UPDATE_LINK);
+    crate::define_cls!(sym UIUpdateLink);
 
     #[objc::msg_send(updateLinkForWindowScene:)]
     #[api::available(ios = 18.0, tvos = 18.0, visionos = 2.0)]
@@ -181,8 +181,4 @@ impl UpdateLink {
         action_target: &ns::Id,
         selector: &objc::Sel,
     ) -> arc::R<Self>;
-}
-
-unsafe extern "C" {
-    static UI_UPDATE_LINK: &'static objc::Class<UpdateLink>;
 }

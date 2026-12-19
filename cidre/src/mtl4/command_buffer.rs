@@ -3,7 +3,7 @@ use crate::{arc, define_obj_type, mtl, mtl4, ns, objc};
 define_obj_type!(
     #[doc(alias = "MTL4CommandBufferOptions")]
     pub CmdBufOpts(ns::Id),
-    MTL4_COMMAND_BUFFER_OPTIONS
+    weak MTL4CommandBufferOptions
 );
 
 impl CmdBufOpts {
@@ -94,8 +94,4 @@ impl CmdBuf {
         wait_fence: Option<&mtl::Fence>,
         update_fence: Option<&mtl::Fence>,
     );
-}
-
-unsafe extern "C" {
-    static MTL4_COMMAND_BUFFER_OPTIONS: &'static objc::Class<CmdBufOpts>;
 }

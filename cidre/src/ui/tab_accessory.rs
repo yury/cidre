@@ -7,7 +7,7 @@ define_obj_type!(
 
 impl TabAccessory {
     #[api::available(ios = 26.0)]
-    crate::define_cls!(UI_TAB_ACCESSORY);
+    crate::define_cls!(sym UITabAccessory);
 
     #[objc::init(initWithContentView:)]
     pub fn init_with_content_view(self, content_view: &ui::View) -> arc::R<TabAccessory>;
@@ -39,8 +39,4 @@ pub enum TabAccessoryEnv {
 
     /// The environment for when the accessory is laid out inline with the collapsed bottom tab bar.
     Inline = 3,
-}
-
-unsafe extern "C" {
-    static UI_TAB_ACCESSORY: &'static objc::Class<TabAccessory>;
 }

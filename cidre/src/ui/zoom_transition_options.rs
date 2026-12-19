@@ -3,7 +3,7 @@ use crate::{arc, blocks, cg, define_obj_type, ns, objc, ui};
 define_obj_type!(
     #[doc(alias = "UIZoomTransitionOptions")]
     pub ZoomTransitionOpts(ns::Id),
-    UI_ZOOM_TRANSITION_OPTIONS
+    weak UIZoomTransitionOptions
 );
 
 #[cfg(not(target_os = "watchos"))]
@@ -96,9 +96,4 @@ impl ZoomTransitionAlignmentRectCtx {
 
     #[objc::msg_send(zoomedViewController)]
     pub fn zoomed_vc(&self) -> arc::R<ui::ViewController>;
-}
-
-#[cfg(not(target_os = "watchos"))]
-unsafe extern "C" {
-    static UI_ZOOM_TRANSITION_OPTIONS: &'static objc::Class<ZoomTransitionOpts>;
 }

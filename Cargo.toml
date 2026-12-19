@@ -20,6 +20,7 @@ debug = "line-tables-only"
 [profile.release]
 lto = true
 # strip = "debuginfo"
-panic = "abort"
+# Objective-C exceptions must be able to unwind through Rust callbacks.
+panic = "unwind"
 
 

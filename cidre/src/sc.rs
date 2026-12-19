@@ -67,6 +67,8 @@ pub use video_effect_output::VideoEffectOutput;
 
 pub mod error;
 
+// A weak import still needs a framework on the link line. On older mobile
+// targets ScreenCaptureKit may only be present if the host has loaded it.
 #[cfg(any(
     target_os = "macos",
     all(target_os = "ios", not(target_env = "sim"), feature = "ios_27_0"),
@@ -77,8 +79,22 @@ pub mod error;
         feature = "visionos_27_0"
     )
 ))]
-#[link(name = "ScreenCaptureKit", kind = "framework")]
-unsafe extern "C" {}
-
-#[link(name = "sc", kind = "static")]
-unsafe extern "C" {}
+mod linked {
+    #[link(name = "ScreenCaptureKit", kind = "framework")]
+    unsafe extern "C" {}
+    pub(crate) use crate::weak_class_ptr as class_ptr;
+}
+#[cfg(not(any(
+    target_os = "macos",
+    all(target_os = "ios", not(target_env = "sim"), feature = "ios_27_0"),
+    all(target_os = "tvos", not(target_env = "sim"), feature = "tvos_27_0"),
+    all(
+        target_os = "visionos",
+        not(target_env = "sim"),
+        feature = "visionos_27_0"
+    )
+)))]
+mod linked {
+    pub(crate) use crate::lookup_class_ptr as class_ptr;
+}
+pub(crate) use linked::class_ptr;

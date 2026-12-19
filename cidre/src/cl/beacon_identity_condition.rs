@@ -30,7 +30,7 @@ impl BeaconIdentityCondition {
     ) -> arc::R<BeaconIdentityCondition>;
 
     #[objc::available(macos = 14.0, ios = 17.0)]
-    crate::define_cls!(CL_BEACON_IDENTITY_CONDITION);
+    crate::define_cls!(sym CLBeaconIdentityCondition);
 
     #[cfg(any(target_os = "macos", target_os = "ios"))]
     #[inline]
@@ -80,9 +80,4 @@ impl BeaconIdentityCondition {
 
     #[objc::msg_send(minor)]
     pub fn minor(&self) -> Option<arc::R<ns::Number>>;
-}
-
-#[cfg(any(target_os = "macos", target_os = "ios"))]
-unsafe extern "C" {
-    static CL_BEACON_IDENTITY_CONDITION: &'static objc::Class<BeaconIdentityCondition>;
 }

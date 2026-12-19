@@ -35,7 +35,7 @@ impl MetalDisplayLinkDelegate for AnyMetalDisplayLinkDelegate {}
 define_obj_type!(
     #[doc(alias = "CAMetalDisplayLink")]
     pub MetalDisplayLink(ns::Id),
-    CA_METAL_DISPLAY_LINK,
+    sym CAMetalDisplayLink,
     #[api::available(macos = 14.0, maccatalyst = 17.0, ios = 17.0, tvos = 17.0, visionos = 1.0)]
 );
 
@@ -86,8 +86,4 @@ impl MetalDisplayLink {
 
     #[objc::msg_send(setPaused:)]
     pub fn set_paused(&mut self, val: bool);
-}
-
-unsafe extern "C" {
-    static CA_METAL_DISPLAY_LINK: &'static objc::Class<MetalDisplayLink>;
 }

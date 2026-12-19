@@ -6,7 +6,7 @@ use crate::dispatch;
 define_obj_type!(
     #[doc(alias = "MTL4CommitOptions")]
     pub CommitOpts(ns::Id),
-    MTL4_COMMIT_OPTIONS,
+    sym MTL4CommitOptions device_only,
     #[api::available(macos = 26.0, ios = 26.0, tvos = 26.0, visionos = 26.0)]
 
 );
@@ -27,7 +27,7 @@ impl CommitOpts {
 define_obj_type!(
     #[doc(alias = "MTL4CommandQueueDescriptor")]
     pub CmdQueueDesc(ns::Id),
-    MTL4_COMMAND_QUEUE_DESCRIPTOR,
+    sym MTL4CommandQueueDescriptor device_only,
     #[api::available(macos = 26.0, ios = 26.0, tvos = 26.0, visionos = 26.0)]
 );
 
@@ -253,9 +253,4 @@ impl CmdQueue {
             self.copy_buf_mappings_count(src_buf, dst_buf, ops.as_ptr(), ops.len());
         }
     }
-}
-
-unsafe extern "C" {
-    static MTL4_COMMIT_OPTIONS: &'static objc::Class<CommitOpts>;
-    static MTL4_COMMAND_QUEUE_DESCRIPTOR: &'static objc::Class<CmdQueueDesc>;
 }

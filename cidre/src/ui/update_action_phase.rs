@@ -27,7 +27,7 @@ define_obj_type!(
 /// before the completion deadline.
 impl UpdateActionPhase {
     #[api::available(ios = 18.0, tvos = 18.0, visionos = 2.0)]
-    crate::define_cls!(UI_UPDATE_ACTION_PHASE);
+    crate::define_cls!(sym UIUpdateActionPhase);
 
     /// Phase that runs after UI update was scheduled and its timing information is know. This is a good place for things
     /// that only rely on UI update timing and don't need user input events. Running at this stage allows to utilize time
@@ -108,8 +108,4 @@ impl UpdateActionPhase {
     #[objc::msg_send(afterUpdateComplete)]
     #[api::available(ios = 18.0, tvos = 18.0, visionos = 2.0)]
     pub fn after_update_complete() -> arc::R<Self>;
-}
-
-unsafe extern "C" {
-    static UI_UPDATE_ACTION_PHASE: &'static objc::Class<UpdateActionPhase>;
 }

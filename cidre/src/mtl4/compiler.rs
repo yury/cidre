@@ -3,7 +3,7 @@ use crate::{api, arc, define_obj_type, mtl4, ns, objc};
 define_obj_type!(
     #[doc(alias = "MTL4CompilerDescriptor")]
     pub CompilerDesc(ns::Id),
-    MTL4_COMPILER_DESCRIPTOR,
+    sym MTL4CompilerDescriptor device_only,
     #[api::available(
         macos = 26.0,
         ios = 26.0,
@@ -37,8 +37,4 @@ impl Compiler {
     ) -> ns::Result<'ear, arc::R<mtl4::MlPipelineState>> {
         ns::if_none(|err| unsafe { self.new_ml_pipeline_state_err(desc, err) })
     }
-}
-
-unsafe extern "C" {
-    static MTL4_COMPILER_DESCRIPTOR: &'static objc::Class<CompilerDesc>;
 }

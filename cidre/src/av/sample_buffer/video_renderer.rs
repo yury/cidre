@@ -9,7 +9,7 @@ use crate::av;
 define_obj_type!(
     #[doc(alias = "AVSampleBufferVideoRenderer")]
     pub VideoRenderer(ns::Id),
-    AV_SAMPLE_BUFFER_VIDEO_RENDERER,
+    sym AVSampleBufferVideoRenderer,
     #[api::available(macos = 14.0, ios = 17.0, maccatalyst = 17.0, tvos = 17.0, visionos = 1.0)]
 );
 
@@ -140,10 +140,6 @@ impl VideoRenderer {
     -> &'static ns::NotificationName {
         unsafe { AVSampleBufferVideoRendererRequiresFlushToResumeDecodingDidChangeNotification }
     }
-}
-
-unsafe extern "C" {
-    static AV_SAMPLE_BUFFER_VIDEO_RENDERER: &'static objc::Class<VideoRenderer>;
 }
 
 #[api::weak]

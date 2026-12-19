@@ -13,7 +13,7 @@ define_obj_type!(
     /// Configuration for capturing a still screenshot.
     #[doc(alias = "SCScreenshotConfiguration")]
     pub ScreenshotCfg(ns::Id),
-    SC_SCREENSHOT_CONFIGURATION,
+    via sc SCScreenshotConfiguration,
     #[api::available(macos = 26.0, maccatalyst = 26.0)]
 );
 
@@ -175,7 +175,7 @@ define_obj_type!(
     /// The result of a screenshot capture.
     #[doc(alias = "SCScreenshotOutput")]
     pub ScreenshotOutput(ns::Id),
-    SC_SCREENSHOT_OUTPUT,
+    via sc SCScreenshotOutput,
     #[api::available(macos = 26.0, maccatalyst = 26.0)]
 );
 
@@ -214,7 +214,7 @@ define_obj_type!(
 
 impl ScreenshotManager {
     #[api::available(macos = 14.0, maccatalyst = 18.2)]
-    crate::define_cls!(SC_SCREENSHOT_MANAGER);
+    crate::define_cls!(via sc SCScreenshotManager);
 
     #[cfg(all(feature = "blocks", feature = "cm"))]
     /// Captures one sample buffer using a content filter and stream configuration.
@@ -342,12 +342,6 @@ impl ScreenshotManager {
         }
         future.await
     }
-}
-
-unsafe extern "C" {
-    static SC_SCREENSHOT_MANAGER: &'static objc::Class<ScreenshotManager>;
-    static SC_SCREENSHOT_CONFIGURATION: &'static objc::Class<ScreenshotCfg>;
-    static SC_SCREENSHOT_OUTPUT: &'static objc::Class<ScreenshotOutput>;
 }
 
 #[cfg(test)]

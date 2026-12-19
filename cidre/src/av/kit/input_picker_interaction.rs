@@ -43,7 +43,7 @@ impl InputPickerInteractionDelegate for AnyInputPickerInteractionDelegate {}
 define_obj_type!(
     #[doc(alias = "AVInputPickerInteraction")]
     pub InputPickerInteraction(ns::Id),
-    AV_INPUT_PICKER_INTERACTION,
+    sym AVInputPickerInteraction,
     #[api::available(ios = 26.0)]
 );
 
@@ -83,9 +83,4 @@ impl InputPickerInteraction {
     pub fn with_audio_session(val: Option<&av::AudioSession>) -> arc::R<Self> {
         Self::alloc().init_with_audio_session(val)
     }
-}
-
-unsafe extern "C" {
-    #[cfg(target_os = "ios")]
-    static AV_INPUT_PICKER_INTERACTION: &'static objc::Class<InputPickerInteraction>;
 }

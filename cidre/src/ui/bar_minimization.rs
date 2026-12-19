@@ -49,7 +49,7 @@ impl arc::A<BarMinimization> {
 }
 
 impl BarMinimization {
-    define_cls!(UI_BAR_MINIMIZATION);
+    define_cls!(weak UIBarMinimization);
 
     pub fn new() -> arc::R<Self> {
         Self::alloc().init()
@@ -72,8 +72,4 @@ impl BarMinimization {
 
     #[objc::msg_send(setRestorationBehavior:)]
     pub fn set_restoration_behavior(&mut self, val: BarMinimizationRestorationBehavior);
-}
-
-unsafe extern "C" {
-    static UI_BAR_MINIMIZATION: &'static objc::Class<BarMinimization>;
 }

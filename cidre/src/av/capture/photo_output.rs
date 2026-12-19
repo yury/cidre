@@ -26,7 +26,7 @@ pub enum PhotoQualityPrioritization {
 define_obj_type!(
     #[doc(alias = "AVCapturePhotoOutput")]
     pub PhotoOutput(av::CaptureOutput),
-    sym AVCapturePhotoOutput or AV_CAPTURE_PHOTO_OUTPUT,
+    sym AVCapturePhotoOutput,
     #[api::available(macos = 10.15, ios = 10.0, maccatalyst = 14.0, tvos = 17.0)]
 );
 
@@ -196,7 +196,7 @@ impl Photo {
 define_obj_type!(
     #[doc(alias = "AVCapturePhotoSettings")]
     pub PhotoSettings(ns::Id),
-    sym AVCapturePhotoSettings or AV_CAPTURE_PHOTO_SETTINGS,
+    sym AVCapturePhotoSettings,
     #[api::available(macos = 10.15, ios = 10.0, maccatalyst = 14.0, tvos = 17.0)]
 );
 

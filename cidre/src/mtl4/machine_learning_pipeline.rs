@@ -3,7 +3,7 @@ use crate::{api, arc, define_obj_type, mtl, mtl4, ns, objc};
 define_obj_type!(
     #[doc(alias = "MTL4MachineLearningPipelineDescriptor")]
     pub MlPipelineDesc(mtl4::PipelineDesc),
-    MTL4_MACHINE_LEARNING_PIPELINE_DESCRIPTOR,
+    sym MTL4MachineLearningPipelineDescriptor device_only,
     #[api::available(macos = 26.0, ios = 26.0, tvos = 26.0, visionos = 26)]
 );
 
@@ -67,8 +67,4 @@ impl MlPipelineState {
 
     #[objc::msg_send(intermediatesHeapSize)]
     pub fn intermediates_heap_size(&self) -> usize;
-}
-
-unsafe extern "C" {
-    static MTL4_MACHINE_LEARNING_PIPELINE_DESCRIPTOR: &'static objc::Class<MlPipelineDesc>;
 }

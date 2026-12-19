@@ -26,7 +26,7 @@ define_obj_type!(
     /// Configuration used to customize the content sharing picker.
     #[doc(alias = "SCContentSharingPickerConfiguration")]
     pub Cfg(ns::Id),
-    SC_CONTENT_SHARING_PICKER_CONFIGURATION,
+    via sc SCContentSharingPickerConfiguration,
     #[api::available(
         macos = 14.0,
         maccatalyst = 18.2,
@@ -115,7 +115,7 @@ impl Picker {
         visionos = 27.0,
         tvos = 27.0
     )]
-    crate::define_cls!(SC_CONTENT_SHARING_PICKER);
+    crate::define_cls!(via sc SCContentSharingPicker);
 
     /// The shared content sharing picker.
     #[objc::msg_send(sharedPicker)]
@@ -232,11 +232,6 @@ pub trait Observer: objc::Obj {
     /// Called when picker startup fails.
     #[objc::msg_send(contentSharingPickerStartDidFailWithError:)]
     fn picker_start_did_fail_with_err(&mut self, err: &ns::Error);
-}
-
-unsafe extern "C" {
-    static SC_CONTENT_SHARING_PICKER_CONFIGURATION: &'static objc::Class<Cfg>;
-    static SC_CONTENT_SHARING_PICKER: &'static objc::Class<Picker>;
 }
 
 #[cfg(all(test, target_os = "macos"))]

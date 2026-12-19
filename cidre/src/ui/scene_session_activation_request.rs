@@ -7,7 +7,7 @@ define_obj_type!(
 
 impl SceneSessionActivationRequest {
     #[objc::available(ios = 17.0, tvos = 17.0)]
-    crate::define_cls!(UI_SCENE_SESSION_ACTIVATION_REQUEST);
+    crate::define_cls!(sym UISceneSessionActivationRequest);
 
     /// The role to request. If the request was created using `with_session()`, this reflects
     /// the role of the `session`.
@@ -39,8 +39,4 @@ impl SceneSessionActivationRequest {
     #[objc::msg_send(requestWithSession:)]
     #[objc::available(ios = 17.0, tvos = 17.0)]
     pub fn with_session(role: &ui::SceneSession) -> arc::R<Self>;
-}
-
-unsafe extern "C" {
-    static UI_SCENE_SESSION_ACTIVATION_REQUEST: &'static objc::Class<SceneSessionActivationRequest>;
 }

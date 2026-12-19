@@ -9,7 +9,7 @@ define_obj_type!(
 );
 
 impl ContextMenuCfg {
-    define_cls!(UI_CONTEXT_MENU_CONFIGURATION);
+    define_cls!(weak UIContextMenuConfiguration);
 
     #[cfg(feature = "blocks")]
     #[objc::msg_send(configurationWithIdentifier:previewProvider:actionProvider:)]
@@ -19,10 +19,6 @@ impl ContextMenuCfg {
         preview: Option<&mut ContentPreviewProvider>,
         actions: Option<&mut ActionProvider>,
     ) -> arc::R<Self>;
-}
-
-unsafe extern "C" {
-    static UI_CONTEXT_MENU_CONFIGURATION: &'static objc::Class<ContextMenuCfg>;
 }
 
 #[cfg(feature = "blocks")]

@@ -7,12 +7,8 @@ define_obj_type!(
 
 impl WindowSceneStandardPlacement {
     #[objc::available(ios = 17.0, tvos = 17.0, visionos = 1.0)]
-    crate::define_cls!(UI_WINDOW_SCENE_STANDARD_PLACEMENT);
+    crate::define_cls!(sym UIWindowSceneStandardPlacement);
 
     #[objc::msg_send(standardPlacement)]
     pub fn new() -> arc::R<Self>;
-}
-
-unsafe extern "C" {
-    static UI_WINDOW_SCENE_STANDARD_PLACEMENT: &'static objc::Class<WindowSceneStandardPlacement>;
 }

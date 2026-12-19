@@ -482,8 +482,5 @@ pub use secure_text_field::SecureTextField;
 #[link(name = "AppKit", kind = "framework")]
 unsafe extern "C" {}
 
-#[link(name = "app", kind = "static")]
-unsafe extern "C" {}
-
 mod tracking_area;
 pub use tracking_area::{TrackingArea, TrackingAreaOpts};

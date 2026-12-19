@@ -3,13 +3,9 @@ use crate::{api, arc, define_mtl, define_obj_type, mtl, ns, objc};
 define_obj_type!(
     #[doc(alias = "MTLResidencySetDescriptor")]
     pub ResidencySetDesc(ns::Id),
-    MTL_RESIDENCY_SET_DESCRIPTOR,
+    sym MTLResidencySetDescriptor,
     #[api::available(macos = 15.0, ios = 18.0, maccatalyst = 18.0, tvos = 18.0, visionos = 2.0)]
 );
-
-unsafe extern "C" {
-    static MTL_RESIDENCY_SET_DESCRIPTOR: &'static objc::Class<ResidencySetDesc>;
-}
 
 impl ResidencySetDesc {
     define_mtl!(set_label);

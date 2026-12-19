@@ -7,7 +7,7 @@ define_obj_type!(
 
 #[cfg(not(target_os = "watchos"))]
 impl ViewControllerTransition {
-    define_cls!(UI_VIEW_CONTROLLER_TRANSITION);
+    define_cls!(weak UIViewControllerTransition);
 
     #[objc::msg_send(zoomWithOptions:sourceViewProvider:)]
     #[objc::available(ios = 18.0, maccatalyst = 18.0, tvos = 18.0, visionos = 2.0)]
@@ -85,9 +85,4 @@ impl ZoomTransitionSrcViewProviderCtx {
 
     #[objc::msg_send(zoomedViewController)]
     pub fn zoomed_vc(&self) -> arc::R<ui::ViewController>;
-}
-
-#[cfg(not(target_os = "watchos"))]
-unsafe extern "C" {
-    static UI_VIEW_CONTROLLER_TRANSITION: &'static objc::Class<ViewControllerTransition>;
 }

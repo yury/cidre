@@ -340,11 +340,6 @@ impl Session {
     pub fn hw_cost(&self) -> f32;
 }
 
-#[cfg(not(target_os = "ios"))]
-unsafe extern "C" {
-    static AV_CAPTURE_MULTI_CAM_SESSION: &'static objc::Class<MultiCamSession>;
-}
-
 #[objc::protocol(AVCaptureSessionControlsDelegate)]
 pub trait ControlsDelegate: objc::Obj {
     /// Called when the controls of an `av::CaptureSession` instance become active and are
@@ -393,7 +388,7 @@ define_obj_type!(
 crate::define_cls_init!(MultiCamSession, sym AVCaptureMultiCamSession);
 
 #[cfg(not(target_os = "ios"))]
-crate::define_cls_init!(MultiCamSession, AV_CAPTURE_MULTI_CAM_SESSION);
+crate::define_cls_init!(MultiCamSession, weak AVCaptureMultiCamSession);
 
 impl MultiCamSession {
     /// ```no_run

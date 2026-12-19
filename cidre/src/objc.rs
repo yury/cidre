@@ -392,7 +392,7 @@ macro_rules! default_inner_alloc {
                     sel: *const std::ffi::c_void,
                     zone: *const std::ffi::c_void,
                 ) -> *mut $NewType {
-                    unsafe extern "C" {
+                    unsafe extern "C-unwind" {
                         #[link_name = "objc_msgSendSuper"]
                         fn msg_send_super();
                     }
@@ -401,7 +401,7 @@ macro_rules! default_inner_alloc {
                             receiver: cls as *mut $crate::objc::Id,
                             super_class: <$NewType>::super_cls().meta_cls(),
                         };
-                        let sig: extern "C" fn(
+                        let sig: extern "C-unwind" fn(
                             *const $crate::objc::Super,
                             *const std::ffi::c_void,
                             *const std::ffi::c_void,
@@ -627,7 +627,7 @@ pub struct Sel {
 pub mod autorelease_pool;
 mod exception;
 pub mod ns;
-pub use exception::{ExceptionPreprocessor, set_exception_preprocessor};
+pub use exception::{ExceptionPreprocessor, set_exception_preprocessor, try_catch};
 
 #[cfg(test)]
 mod selector_audit;
@@ -822,6 +822,63 @@ macro_rules! define_weak_cls_init {
     };
 }
 
+/// A nullable class slot. The assembler owns the reference so rustc never
+/// sees an extern static whose address might be null. The slot itself is
+/// always present, even when dyld binds its contents to zero.
+#[doc(hidden)]
+#[macro_export]
+#[cfg(cidre_weak_imports)]
+macro_rules! weak_class_ptr {
+    ($name:ident) => {{
+        mod import {
+            core::arch::global_asm!(
+                ".section __DATA_CONST,__const",
+                ".p2align 3",
+                concat!(".private_extern _cidre_class_", stringify!($name)),
+                concat!(".weak_definition _cidre_class_", stringify!($name)),
+                concat!("_cidre_class_", stringify!($name), ":"),
+                concat!(".weak_reference _OBJC_CLASS_$_", stringify!($name)),
+                concat!(".quad _OBJC_CLASS_$_", stringify!($name)),
+                ".text",
+            );
+        }
+        unsafe extern "C" {
+            #[link_name = concat!("cidre_class_", stringify!($name))]
+            static SLOT: *const std::ffi::c_void;
+        }
+        unsafe { SLOT }
+    }};
+}
+
+#[doc(hidden)]
+#[macro_export]
+#[cfg(not(cidre_weak_imports))]
+macro_rules! weak_class_ptr {
+    ($name:ident) => {
+        $crate::lookup_class_ptr!($name)
+    };
+}
+
+/// For SDKs or optional frameworks without a linkable class symbol.
+/// Cache successful lookups only, since the framework may load later.
+#[doc(hidden)]
+#[macro_export]
+macro_rules! lookup_class_ptr {
+    ($name:ident) => {{
+        use std::sync::atomic::{AtomicPtr, Ordering};
+        static CLASS: AtomicPtr<std::ffi::c_void> = AtomicPtr::new(std::ptr::null_mut());
+        let mut ptr = CLASS.load(Ordering::Acquire);
+        if ptr.is_null() {
+            let name = concat!(stringify!($name), "\0");
+            if let Some(cls) = unsafe { $crate::objc::objc_getClass(name.as_ptr()) } {
+                ptr = std::ptr::from_ref(cls).cast_mut().cast();
+                CLASS.store(ptr, Ordering::Release);
+            }
+        }
+        ptr.cast_const()
+    }};
+}
+
 /// Defines class
 ///
 /// Use when:
@@ -833,9 +890,15 @@ macro_rules! define_cls {
     (sym $Name:ident or $fallback:ident) => {
         $crate::define_cls!(sym $Name);
     };
-    // Links `OBJC_CLASS_$_Name` directly: dyld binds the class address at load time,
-    // so no pomace constructor has to run. Only for classes available on every
-    // supported deployment target (stable Rust can't weak-link).
+    // Some device classes have no export in the corresponding simulator SDK,
+    // even if the OS version is high enough.
+    (sym $Name:ident device_only) => {
+        #[cfg(target_env = "sim")]
+        $crate::define_cls!(lookup $Name);
+        #[cfg(not(target_env = "sim"))]
+        $crate::define_cls!(sym $Name);
+    };
+    // The class is guaranteed by the deployment target.
     (sym $Name:ident) => {
         #[inline]
         pub fn cls() -> &'static $crate::objc::Class<Self> {
@@ -849,6 +912,34 @@ macro_rules! define_cls {
                 static CLS: $crate::objc::Class<$crate::objc::Id>;
             }
             &raw const CLS as _
+        }
+
+        #[inline]
+        pub fn alloc() -> $crate::arc::A<Self> {
+            Self::cls().alloc()
+        }
+    };
+    // Preserve non-optional accessors for legacy bindings without an
+    // availability annotation, but never form a reference to a null class.
+    (weak $Name:ident) => {
+        $crate::define_cls!(@optional $Name, $crate::weak_class_ptr!($Name));
+    };
+    (lookup $Name:ident) => {
+        $crate::define_cls!(@optional $Name, $crate::lookup_class_ptr!($Name));
+    };
+    (via $module:ident $Name:ident) => {
+        $crate::define_cls!(@optional $Name, $crate::$module::class_ptr!($Name));
+    };
+    (@optional $Name:ident, $ptr:expr) => {
+        #[inline]
+        pub fn cls() -> &'static $crate::objc::Class<Self> {
+            unsafe { Self::cls_ptr().cast::<$crate::objc::Class<Self>>().as_ref() }
+                .expect(concat!(stringify!($Name), " unavailable"))
+        }
+
+        #[inline]
+        pub fn cls_ptr() -> *const std::ffi::c_void {
+            $ptr
         }
 
         #[inline]
@@ -876,6 +967,21 @@ macro_rules! define_cls {
 
 #[macro_export]
 macro_rules! define_weak_cls {
+    (lookup $Name:ident) => {
+        $crate::define_weak_cls!(@ptr { $crate::lookup_class_ptr!($Name) });
+    };
+    (weak $Name:ident) => {
+        $crate::define_weak_cls!(sym $Name);
+    };
+    (sym $Name:ident device_only) => {
+        $crate::define_weak_cls!(sym $Name);
+    };
+    (sym $Name:ident) => {
+        $crate::define_weak_cls!(@ptr { $crate::weak_class_ptr!($Name) });
+    };
+    (via $module:ident $Name:ident) => {
+        $crate::define_weak_cls!(@ptr { $crate::$module::class_ptr!($Name) });
+    };
     (sym $Name:ident or $fallback:ident) => {
         $crate::define_weak_cls!(@ptr {
             unsafe extern "C" {
@@ -1453,47 +1559,6 @@ pub fn throw(obj: &Id) -> ! {
     unsafe { objc_exception_throw(obj) }
 }
 
-unsafe extern "C-unwind" {
-    fn cidre_try_catch<'ar>(
-        during: extern "C" fn(ctx: *mut c_void),
-        ctx: *mut c_void,
-    ) -> Option<&'ar Id>;
-}
-
-pub fn try_catch<'ar, F, R>(f: F) -> Result<R, &'ar Id>
-where
-    F: FnOnce() -> R,
-{
-    let mut result = None;
-    let mut wrapper = Some(|| {
-        result = Some(f());
-    });
-
-    let f = type_helper(&wrapper);
-    let ctx = &mut wrapper as *mut _ as *mut c_void;
-
-    unsafe {
-        match cidre_try_catch(std::mem::transmute(f), ctx) {
-            None => Ok(result.unwrap_unchecked()),
-            Some(e) => Err(e),
-        }
-    }
-}
-
-#[inline]
-fn type_helper<F>(_t: &Option<F>) -> extern "C-unwind" fn(t: &mut Option<F>)
-where
-    F: FnOnce(),
-{
-    extern "C-unwind" fn during<F>(f: &mut Option<F>)
-    where
-        F: FnOnce(),
-    {
-        unsafe { f.take().unwrap_unchecked()() };
-    }
-    during
-}
-
 #[cfg(target_arch = "aarch64")]
 #[cfg(test)]
 mod is_getter_tests {
@@ -1556,6 +1621,28 @@ mod tests {
 
     crate::define_obj_type!(RacedClass, u32, CIDRE_TESTS_RACED_CLASS);
     crate::define_obj_type!(RacedPlainClass, (), CIDRE_TESTS_RACED_PLAIN_CLASS);
+
+    #[cfg(all(target_os = "macos", feature = "app"))]
+    #[test]
+    fn available_class_matches_runtime() {
+        let expected = unsafe { objc::objc_getClass(c"NSGlassEffectView".as_ptr().cast()) };
+        assert_eq!(
+            crate::ns::GlassEffectView::cls_ptr(),
+            expected.map_or(std::ptr::null(), |cls| std::ptr::from_ref(cls).cast())
+        );
+    }
+
+    #[test]
+    fn lookup_retries_after_registration() {
+        crate::define_obj_type!(LateClass, (), CIDRE_TESTS_LATE_CLASS);
+        fn get() -> *const std::ffi::c_void {
+            crate::lookup_class_ptr!(CIDRE_TESTS_LATE_CLASS)
+        }
+        assert!(get().is_null());
+        let cls = std::ptr::from_ref(LateClass::cls()).cast();
+        assert_eq!(get(), cls);
+        assert_eq!(get(), cls);
+    }
 
     /// Threads that all find the class unregistered must not each allocate the pair: the
     /// second allocation fails.

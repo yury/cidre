@@ -9,7 +9,7 @@ impl PlaybackSpeed {
     #[objc::init(initWithRate:localizedName:)]
     pub fn init_with_rate(self, rate: f32, localized_name: &ns::String) -> arc::R<PlaybackSpeed>;
 
-    define_cls!(AV_PLAYBACK_SPEED);
+    define_cls!(weak AVPlaybackSpeed);
 
     #[objc::msg_send(systemDefaultSpeeds)]
     fn sys_default_speeds() -> arc::R<ns::Array<Self>>;
@@ -28,10 +28,6 @@ impl PlaybackSpeed {
     /// This name will be used to represent this playback speed in playback UIs where limited space is available.
     #[objc::msg_send(localizedNumericName)]
     pub fn localized_numeric_name(&self) -> arc::R<ns::String>;
-}
-
-unsafe extern "C" {
-    static AV_PLAYBACK_SPEED: &'static objc::Class<PlaybackSpeed>;
 }
 
 #[cfg(test)]

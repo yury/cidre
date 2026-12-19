@@ -10,7 +10,7 @@ define_obj_type!(
 /// view controller.
 impl BackgroundExtensionView {
     #[api::available(ios = 26.0, tvos = 26.0, visionos = 26.0)]
-    crate::define_cls!(UI_BACKGROUND_EXTENSION_VIEW);
+    crate::define_cls!(sym UIBackgroundExtensionView);
 
     #[objc::init(initWithFrame:)]
     pub fn init_with_frame(self, frame: cg::Rect) -> arc::R<BackgroundExtensionView>;
@@ -38,8 +38,4 @@ impl BackgroundExtensionView {
     #[objc::msg_send(setAutomaticallyPlacesContentView:)]
     #[objc::available(ios = 26.0, tvos = 26.0, visionos = 26.0)]
     pub fn set_automatically_places_content_view(&mut self, val: bool);
-}
-
-unsafe extern "C" {
-    static UI_BACKGROUND_EXTENSION_VIEW: &'static objc::Class<BackgroundExtensionView>;
 }

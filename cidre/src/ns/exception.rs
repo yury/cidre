@@ -1,5 +1,3 @@
-use std::ffi::c_void;
-
 use crate::{arc, define_obj_type, ns, objc};
 
 use super::objc_runtime::ExceptionName;
@@ -148,8 +146,16 @@ define_obj_type!(
 );
 
 impl Exception {
+    #[objc::msg_send(exceptionWithName:reason:userInfo:)]
+    fn with_reason(
+        name: &ns::ExceptionName,
+        reason: &ns::String,
+        user_info: Option<&ns::Dictionary<ns::Id, ns::Id>>,
+    ) -> arc::R<Self>;
+
     pub fn raise(message: &ns::String) -> ! {
-        unsafe { cidre_raise_exception(message) }
+        let exception = Self::with_reason(ns::ExceptionName::generic(), message, None);
+        objc::throw(&exception)
     }
 
     #[objc::msg_send(name)]
@@ -195,44 +201,14 @@ unsafe extern "C" {
     fn NSSetUncaughtExceptionHandler(handler: *const UncaughtExceptionHandler);
 }
 
-unsafe extern "C-unwind" {
-    fn cidre_raise_exception(message: &ns::String) -> !;
-    fn cidre_try_catch<'ar>(
-        during: extern "C" fn(ctx: *mut c_void),
-        ctx: *mut c_void,
-    ) -> Option<&'ar ns::Id>;
-}
-
-#[inline]
-fn type_helper<F>(_t: &Option<F>) -> extern "C-unwind" fn(t: &mut Option<F>)
-where
-    F: FnOnce(),
-{
-    extern "C-unwind" fn during<F>(f: &mut Option<F>)
-    where
-        F: FnOnce(),
-    {
-        unsafe { f.take().unwrap_unchecked()() };
-    }
-    during
-}
-
+/// Catches NSException instances. Other thrown objects propagate to the
+/// enclosing handler, which can use `objc::try_catch` to catch any object.
 pub fn try_catch<'ar, F, R>(f: F) -> ns::ExResult<'ar, R>
 where
     F: FnOnce() -> R,
 {
-    let mut result = None;
-    let mut wrapper = Some(|| result = Some(f()));
-
-    let f = type_helper(&wrapper);
-    let ctx = &mut wrapper as *mut _ as *mut c_void;
-
-    unsafe {
-        match cidre_try_catch(std::mem::transmute(f), ctx) {
-            None => Ok(result.unwrap_unchecked()),
-            Some(e) => Err(std::mem::transmute(e)),
-        }
-    }
+    objc::try_catch(f)
+        .map_err(|e| objc::Obj::try_cast(e, Exception::cls()).unwrap_or_else(|| objc::throw(e)))
 }
 
 impl<'ear> From<&'ear ns::Exception> for ns::ExErr<'ear> {
@@ -251,7 +227,7 @@ where
 #[cfg(test)]
 mod tests {
 
-    use crate::{cf, ns, objc};
+    use crate::{cf, ns, objc, objc::Obj};
 
     #[test]
     fn catch() {
@@ -271,6 +247,37 @@ mod tests {
         assert_ne!(cf::String::type_id(), ex.as_type_ref().get_type_id());
 
         println!("{:?} {:?}", ex, ex.as_type_ref().retain_count());
+    }
+
+    #[test]
+    fn nested_catches_preserve_the_object() {
+        objc::ar_pool(|| {
+            let message = ns::str!(c"100% %@ literal");
+            let outer = objc::try_catch(|| {
+                let inner = ns::try_catch(|| ns::Exception::raise(message)).unwrap_err();
+                assert_eq!(inner.reason().as_deref(), Some(message));
+                objc::throw(inner)
+            })
+            .unwrap_err();
+            assert!(outer.is_kind_of_class(ns::Exception::cls()));
+        });
+    }
+
+    #[cfg(panic = "unwind")]
+    #[test]
+    fn rust_panics_pass_through() {
+        let panic = std::panic::catch_unwind(|| objc::try_catch(|| panic!("rust panic")));
+        assert_eq!(
+            panic.unwrap_err().downcast_ref::<&str>(),
+            Some(&"rust panic")
+        );
+    }
+
+    #[test]
+    fn non_exception_objects_propagate() {
+        let msg = ns::str!(c"an object that is not an NSException");
+        let thrown = objc::try_catch(|| ns::try_catch(|| objc::throw(msg))).unwrap_err();
+        assert!(msg.is_equal(thrown));
     }
 
     #[test]

@@ -7,7 +7,7 @@ define_obj_type!(
 
 impl SplitViewItemAccessoryViewController {
     #[api::available(macos = 26.0)]
-    crate::define_cls!(NS_SPLIT_VIEW_ITEM_ACCESSORY_VIEW_CONTROLLER);
+    crate::define_cls!(sym NSSplitViewItemAccessoryViewController);
 
     #[objc::init(init)]
     pub fn init(self) -> arc::R<SplitViewItemAccessoryViewController>;
@@ -40,9 +40,4 @@ impl SplitViewItemAccessoryViewController {
     #[objc::msg_send(setPreferredScrollEdgeEffectStyle:)]
     #[objc::available(macos = 26.1)]
     pub fn set_preferred_scroll_edge_effect_style(&mut self, val: &ns::ScrollEdgeEffectStyle);
-}
-
-unsafe extern "C" {
-    static NS_SPLIT_VIEW_ITEM_ACCESSORY_VIEW_CONTROLLER:
-        &'static objc::Class<SplitViewItemAccessoryViewController>;
 }

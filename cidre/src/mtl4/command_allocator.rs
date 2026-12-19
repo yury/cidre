@@ -3,7 +3,7 @@ use crate::{api, arc, define_obj_type, mtl, ns, objc};
 define_obj_type!(
     #[doc(alias = "MTL4CommandAllocatorDescriptor")]
     pub CmdAllocatorDesc(ns::Id),
-    MTL4_COMMAND_ALLOCATOR_DESCRIPTOR,
+    sym MTL4CommandAllocatorDescriptor device_only,
     #[api::available(macos = 26.0, ios = 26.0)]
 );
 
@@ -32,9 +32,4 @@ impl CmdAllocator {
     /// Marks the command allocator's heaps for reuse.
     #[objc::msg_send(reset)]
     pub fn reset(&mut self);
-}
-
-#[cfg(any(target_os = "macos", target_os = "ios"))]
-unsafe extern "C" {
-    static MTL4_COMMAND_ALLOCATOR_DESCRIPTOR: &'static objc::Class<CmdAllocatorDesc>;
 }

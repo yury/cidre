@@ -9,7 +9,7 @@ define_obj_type!(
 /// content appears to continue under sidebars, inspectors and the title bar.
 impl BackgroundExtensionView {
     #[api::available(macos = 26.0)]
-    crate::define_cls!(NS_BACKGROUND_EXTENSION_VIEW);
+    crate::define_cls!(sym NSBackgroundExtensionView);
 
     #[objc::init(initWithFrame:)]
     pub fn init_with_frame(self, frame: ns::Rect) -> arc::R<BackgroundExtensionView>;
@@ -37,8 +37,4 @@ impl BackgroundExtensionView {
     #[objc::msg_send(setAutomaticallyPlacesContentView:)]
     #[objc::available(macos = 26.0)]
     pub fn set_automatically_places_content_view(&mut self, val: bool);
-}
-
-unsafe extern "C" {
-    static NS_BACKGROUND_EXTENSION_VIEW: &'static objc::Class<BackgroundExtensionView>;
 }

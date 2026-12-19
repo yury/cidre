@@ -24,14 +24,14 @@ impl ItemSampleBufOutputDelegate for AnyItemSampleBufOutputDelegate {}
 define_obj_type!(
     #[doc(alias = "AVPlayerItemSampleBufferOutputConfiguration")]
     pub ItemSampleBufOutputCfg(ns::Id),
-    AV_PLAYER_ITEM_SAMPLE_BUFFER_OUTPUT_CONFIGURATION,
+    sym AVPlayerItemSampleBufferOutputConfiguration,
     #[api::available(macos = 27.0, ios = 27.0, tvos = 27.0, watchos = 27.0, visionos = 27.0)]
 );
 
 define_obj_type!(
     #[doc(alias = "AVPlayerItemSampleBufferOutputAudioConfiguration")]
     pub ItemSampleBufOutputAudioCfg(ItemSampleBufOutputCfg),
-    AV_PLAYER_ITEM_SAMPLE_BUFFER_OUTPUT_AUDIO_CONFIGURATION,
+    sym AVPlayerItemSampleBufferOutputAudioConfiguration,
     #[api::available(macos = 27.0, ios = 27.0, tvos = 27.0, watchos = 27.0, visionos = 27.0)]
 );
 
@@ -49,7 +49,7 @@ impl ItemSampleBufOutputAudioCfg {
 define_obj_type!(
     #[doc(alias = "AVPlayerItemSampleBufferOutput")]
     pub ItemSampleBufOutput(av::player::ItemOutput),
-    AV_PLAYER_ITEM_SAMPLE_BUFFER_OUTPUT,
+    sym AVPlayerItemSampleBufferOutput,
     #[api::available(macos = 27.0, ios = 27.0, tvos = 27.0, watchos = 27.0, visionos = 27.0)]
 );
 
@@ -83,13 +83,4 @@ impl ItemSampleBufOutput {
     #[cfg(feature = "dispatch")]
     #[objc::msg_send(delegateQueue)]
     pub fn delegate_queue(&self) -> Option<arc::R<dispatch::Queue>>;
-}
-
-unsafe extern "C" {
-    static AV_PLAYER_ITEM_SAMPLE_BUFFER_OUTPUT: &'static objc::Class<ItemSampleBufOutput>;
-    static AV_PLAYER_ITEM_SAMPLE_BUFFER_OUTPUT_CONFIGURATION:
-        &'static objc::Class<ItemSampleBufOutputCfg>;
-    static AV_PLAYER_ITEM_SAMPLE_BUFFER_OUTPUT_AUDIO_CONFIGURATION:
-        &'static objc::Class<ItemSampleBufOutputAudioCfg>;
-
 }

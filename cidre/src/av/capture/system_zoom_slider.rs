@@ -44,7 +44,7 @@ impl SysZoomSlider {
     ) -> arc::R<SysZoomSlider>;
 
     #[api::available(macos = 15.0, ios = 18.0, maccatalyst = 18.0, tvos = 18.0)]
-    crate::define_cls!(AV_CAPTURE_SYSTEM_ZOOM_SLIDER);
+    crate::define_cls!(sym AVCaptureSystemZoomSlider);
 
     #[api::available(macos = 15.0, ios = 18.0, maccatalyst = 18.0, tvos = 18.0)]
     pub fn with_device<'ear>(device: &av::CaptureDevice) -> ns::ExResult<'ear, arc::R<Self>> {
@@ -59,8 +59,4 @@ impl SysZoomSlider {
     ) -> ns::ExResult<'ear, arc::R<Self>> {
         Self::alloc().init_with_device_action(device, action)
     }
-}
-
-unsafe extern "C" {
-    static AV_CAPTURE_SYSTEM_ZOOM_SLIDER: &'static objc::Class<SysZoomSlider>;
 }

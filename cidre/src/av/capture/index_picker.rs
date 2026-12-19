@@ -50,7 +50,7 @@ impl IndexPicker {
     ) -> arc::R<IndexPicker>;
 
     #[api::available(macos = 15.0, ios = 18.0, maccatalyst = 18.0, tvos = 18.0)]
-    crate::define_cls!(AV_CAPTURE_INDEX_PICKER);
+    crate::define_cls!(sym AVCaptureIndexPicker);
 
     #[api::available(macos = 15.0, ios = 18.0, maccatalyst = 18.0, tvos = 18.0)]
     pub fn with_indexes_n<'ear>(
@@ -114,8 +114,4 @@ impl IndexPicker {
         queue: &dispatch::Queue,
         action: &mut blocks::EscBlock<fn(new_value: isize)>,
     );
-}
-
-unsafe extern "C" {
-    static AV_CAPTURE_INDEX_PICKER: &'static objc::Class<IndexPicker>;
 }

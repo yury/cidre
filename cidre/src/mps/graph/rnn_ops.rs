@@ -14,7 +14,7 @@ pub enum RnnActivation {
 define_obj_type!(
     #[doc(alias = "MPSGraphSingleGateRNNDescriptor")]
     pub SingleGateRnnDesc(ns::Id),
-    MPS_GRAPH_SINGLE_GATE_RNN_DESCRIPTOR
+    weak MPSGraphSingleGateRNNDescriptor
 );
 impl SingleGateRnnDesc {
     /// If set then the input sequence is passed in reverse time order to the layer.
@@ -54,7 +54,7 @@ impl SingleGateRnnDesc {
 
 define_obj_type!(
     #[doc(alias = "MPSGraphLSTMDescriptor")]
-    pub LstmDesc(ns::Id), MPS_GRAPH_LSTM_DESCRIPTOR
+    pub LstmDesc(ns::Id), weak MPSGraphLSTMDescriptor
 );
 
 impl LstmDesc {
@@ -121,7 +121,7 @@ impl LstmDesc {
 
 define_obj_type!(
     #[doc(alias = "MPSGraphGRUDescriptor")]
-    pub GruDescr(ns::Id), MPS_GRAPH_GRU_DESCRIPTOR
+    pub GruDescr(ns::Id), weak MPSGraphGRUDescriptor
 );
 
 impl GruDescr {
@@ -284,12 +284,6 @@ impl graph::Graph {
         descriptor: &GruDescr,
         name: Option<&ns::String>,
     ) -> arc::R<ns::Array<graph::Tensor>>;
-}
-
-unsafe extern "C" {
-    static MPS_GRAPH_SINGLE_GATE_RNN_DESCRIPTOR: &'static objc::Class<SingleGateRnnDesc>;
-    static MPS_GRAPH_LSTM_DESCRIPTOR: &'static objc::Class<LstmDesc>;
-    static MPS_GRAPH_GRU_DESCRIPTOR: &'static objc::Class<GruDescr>;
 }
 
 #[cfg(test)]

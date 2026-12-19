@@ -16,7 +16,7 @@ pub enum SpatialScalerColorProcessingMode {
 define_obj_type!(
     #[doc(alias = "MTLFXSpatialScalerDescriptor")]
     pub SpatialScaleDesc(ns::Id),
-    MTLFX_SPATIAL_SCALE_DESCRIPTOR,
+    sym MTLFXSpatialScalerDescriptor,
     #[api::available(macos = 13.0, ios = 16.0, tvos = 16.0, visionos = 1.0)]
 );
 
@@ -156,8 +156,4 @@ define_obj_type!(
 impl SpatialScaler {
     #[objc::msg_send(encodeToCommandBuffer:)]
     pub fn encode_to_cmd_buf(&self, command_buffer: &mtl::CmdBuf);
-}
-
-unsafe extern "C" {
-    static MTLFX_SPATIAL_SCALE_DESCRIPTOR: &'static objc::Class<SpatialScaleDesc>;
 }

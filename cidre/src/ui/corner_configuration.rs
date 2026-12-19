@@ -7,7 +7,7 @@ define_obj_type!(
 
 impl CornerCfg {
     #[api::available(ios = 26.0, tvos = 26.0, visionos = 26.0)]
-    crate::define_cls!(UI_CORNER_CONFIGURATION);
+    crate::define_cls!(sym UICornerConfiguration);
 
     /// The same radius on every corner.
     #[objc::msg_send(configurationWithRadius:)]
@@ -51,8 +51,4 @@ impl CornerCfg {
     #[objc::msg_send(configurationWithUniformRightRadius:)]
     #[objc::available(ios = 26.0, tvos = 26.0, visionos = 26.0)]
     pub fn with_uniform_right_radius(radius: &ui::CornerRadius) -> arc::R<Self>;
-}
-
-unsafe extern "C" {
-    static UI_CORNER_CONFIGURATION: &'static objc::Class<CornerCfg>;
 }
