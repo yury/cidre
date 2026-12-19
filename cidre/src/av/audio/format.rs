@@ -1,4 +1,4 @@
-use crate::{arc, at::audio::StreamBasicDesc, define_cls, define_obj_type, ns, objc};
+use crate::{arc, cat::audio::StreamBasicDesc, define_cls, define_obj_type, ns, objc};
 
 use super::{ChannelCount, channel_layout::ChannelLayout};
 

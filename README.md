@@ -32,6 +32,14 @@
 
 Cidre uses Rust and the Apple SDK for framework linking. It builds without compiling Objective-C source files or an Xcode project. Keep Cargo's default `panic = "unwind"` in apps that use `objc::try_catch`, `ns::try_catch` or APIs that catch Objective-C exceptions. With `panic = "abort"`, an exception crossing a Rust frame can terminate the process before the handler runs.
 
+`define_obj_type!` emits custom classes into Mach-O. Give each class a unique Objective-C name. Its superclass must be a directly linked class or another Cidre-defined class. The Objective-C runtime calls `+load` to install the methods and protocols.
+
+### watchOS builds
+
+Use `cargo build -p cidre --lib --target aarch64-apple-watchos` for 64-bit devices or `aarch64-apple-watchos-sim` for the Apple Silicon simulator. For `arm64_32-apple-watchos`, use `cargo +nightly build -Zbuild-std -p cidre --lib --target arm64_32-apple-watchos` with the nightly `rust-src` component installed.
+
+The watchOS build excludes unavailable frameworks. UIKit bindings cover images and image configurations. Swift interop requires 64-bit pointers. When linking a standalone Cargo executable with Swift concurrency, include `-C link-arg=-Wl,-rpath,/usr/lib/swift` in the executable's Rust compiler flags so dyld can find the Swift runtime.
+
 ### iOS devices runner
 
 Run tests on your iPhone or iPad.

@@ -10,7 +10,9 @@ cargo +nightly b -Zbuild-std --target aarch64-apple-tvos
 # Exercise weak class bindings below the Metal and AVFoundation availability thresholds.
 cargo +nightly check -Zbuild-std -p cidre --lib --target aarch64-apple-tvos --no-default-features --features tvos_15_0,av,mtl
 cargo +nightly b -Zbuild-std --target aarch64-apple-tvos-sim
-# cargo +nightly b -Zbuild-std --target arm64_32-apple-watchos
+cargo +nightly build -Zbuild-std -p cidre --lib --target arm64_32-apple-watchos
+cargo build -p cidre --lib --target aarch64-apple-watchos
+cargo build -p cidre --lib --target aarch64-apple-watchos-sim
 cargo b --target aarch64-apple-darwin
 cargo b --target x86_64-apple-darwin
 # cargo +nightly b -Zbuild-std --target aarch64-apple-visionos

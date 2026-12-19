@@ -44,6 +44,7 @@ pub use multi_array_shape_constraint_type::MultiArrayShapeConstraintType;
 mod model;
 pub use model::Model;
 
+#[cfg(not(target_os = "watchos"))]
 mod model_model_compilation;
 mod model_state;
 

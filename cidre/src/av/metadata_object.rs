@@ -1,4 +1,6 @@
-use crate::{api, arc, av, cg, define_obj_type, ns, objc};
+#[cfg(not(target_os = "watchos"))]
+use crate::av;
+use crate::{api, arc, cg, define_obj_type, ns, objc};
 
 #[cfg(feature = "cm")]
 use crate::cm;
@@ -416,11 +418,11 @@ impl MachineReadableCodeObj {
     pub fn string_value(&self) -> Option<arc::R<ns::String>>;
 }
 
-#[cfg(feature = "ci")]
+#[cfg(all(feature = "ci", not(target_os = "watchos")))]
 use crate::ci;
 
 /// AVMetadataMachineReadableCodeDescriptor
-#[cfg(feature = "ci")]
+#[cfg(all(feature = "ci", not(target_os = "watchos")))]
 impl MachineReadableCodeObj {
     /// An abstract representation of a machine readable code's symbol attributes.
     ///

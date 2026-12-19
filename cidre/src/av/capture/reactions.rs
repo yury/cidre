@@ -1,6 +1,8 @@
-use crate::{api, arc, define_obj_type, ns, objc};
+#[cfg(not(target_os = "watchos"))]
+use crate::arc;
+use crate::{api, define_obj_type, ns, objc};
 
-#[cfg(feature = "cm")]
+#[cfg(all(feature = "cm", not(target_os = "watchos")))]
 use crate::cm;
 
 define_obj_type!(

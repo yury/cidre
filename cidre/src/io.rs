@@ -1,20 +1,20 @@
-#[cfg(feature = "io_surface")]
+#[cfg(all(feature = "io_surface", not(target_os = "watchos")))]
 pub mod surface;
 
-#[cfg(feature = "io_surface")]
+#[cfg(all(feature = "io_surface", not(target_os = "watchos")))]
 pub use surface::ComponentName as SurfComponentName;
-#[cfg(feature = "io_surface")]
+#[cfg(all(feature = "io_surface", not(target_os = "watchos")))]
 pub use surface::ComponentRange as SurfComponentRange;
-#[cfg(feature = "io_surface")]
+#[cfg(all(feature = "io_surface", not(target_os = "watchos")))]
 pub use surface::LockOpts as SurfLockOpts;
-#[cfg(feature = "io_surface")]
+#[cfg(all(feature = "io_surface", not(target_os = "watchos")))]
 pub use surface::Subsampling as SurfSubsampling;
-#[cfg(feature = "io_surface")]
+#[cfg(all(feature = "io_surface", not(target_os = "watchos")))]
 pub use surface::Surf;
-#[cfg(feature = "io_surface")]
+#[cfg(all(feature = "io_surface", not(target_os = "watchos")))]
 pub use surface::SurfId;
 
-#[cfg(feature = "io_surface")]
+#[cfg(all(feature = "io_surface", not(target_os = "watchos")))]
 #[link(name = "IOSurface", kind = "framework")]
 unsafe extern "C" {}
 

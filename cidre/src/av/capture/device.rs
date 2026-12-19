@@ -1,6 +1,8 @@
 use std::ops::{Deref, DerefMut};
 
-use crate::{api, arc, av, ca, cg, define_cls, define_obj_type, ns, objc};
+#[cfg(not(target_os = "watchos"))]
+use crate::ca;
+use crate::{api, arc, av, cg, define_cls, define_obj_type, ns, objc};
 
 #[cfg(feature = "cm")]
 use crate::cm;
@@ -2716,7 +2718,9 @@ impl<'a> ConfigLockGuard<'a> {
 }
 
 pub mod notifications {
-    use crate::{api, ns};
+    use crate::api;
+    #[cfg(not(target_os = "watchos"))]
+    use crate::ns;
 
     /// Posted when a device becomes available on the system.
     #[doc(alias = "AVCaptureDeviceWasConnectedNotification")]
@@ -2805,6 +2809,7 @@ impl DiscoverySession {
 
 impl ns::KvObserverRegistration for DiscoverySession {}
 
+#[cfg(not(target_os = "watchos"))]
 define_obj_type!(
     /// Allows clients to monitor rotations of a given [`av::CaptureDevice`] instance
     /// and be provided the video rotation angle that should be applied for
@@ -2818,6 +2823,7 @@ define_obj_type!(
     pub RotationCoordinator(ns::Id)
 );
 
+#[cfg(not(target_os = "watchos"))]
 impl RotationCoordinator {
     #[objc::init(initWithDevice:previewLayer:)]
     pub fn init_with_device_preview_layer(

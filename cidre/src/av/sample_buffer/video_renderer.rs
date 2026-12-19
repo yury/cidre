@@ -1,6 +1,8 @@
-use crate::{api, arc, cv, define_obj_type, ns, objc};
+#[cfg(not(target_os = "watchos"))]
+use crate::cv;
+use crate::{api, arc, define_obj_type, ns, objc};
 
-#[cfg(feature = "cm")]
+#[cfg(all(feature = "cm", not(target_os = "watchos")))]
 use crate::cm;
 
 #[cfg(all(feature = "blocks", feature = "dispatch"))]

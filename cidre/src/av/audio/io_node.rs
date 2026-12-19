@@ -1,11 +1,12 @@
 use crate::{av, define_obj_type, ns, objc};
 
 #[cfg(feature = "blocks")]
-use crate::{at, blocks};
+use crate::{blocks, cat};
 
 #[cfg(feature = "blocks")]
 #[doc(alias = "AVAudioIONodeInputBlock")]
-pub type InputBlock<Attr> = blocks::Block<fn(av::AudioFrameCount) -> *const at::AudioBufList, Attr>;
+pub type InputBlock<Attr> =
+    blocks::Block<fn(av::AudioFrameCount) -> *const cat::AudioBufList, Attr>;
 
 #[doc(alias = "AVAudioVoiceProcessingSpeechActivityEvent")]
 #[derive(Debug, Copy, Clone, Eq, PartialEq)]

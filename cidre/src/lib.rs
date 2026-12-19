@@ -17,7 +17,7 @@ pub mod api;
 pub mod arc;
 
 /// Audio Toolkit
-#[cfg(feature = "at")]
+#[cfg(all(feature = "at", not(target_os = "watchos")))]
 pub mod at;
 
 /// AudioVisual Foundation (AVFoundation)
@@ -59,7 +59,7 @@ pub mod cg;
 pub mod color_sync;
 
 /// Core Image
-#[cfg(feature = "ci")]
+#[cfg(all(feature = "ci", not(target_os = "watchos")))]
 pub mod ci;
 
 /// Core Location
@@ -105,7 +105,7 @@ pub mod dispatch;
 pub mod dns_sd;
 
 /// Game Controller
-#[cfg(feature = "gc")]
+#[cfg(all(feature = "gc", not(target_os = "watchos")))]
 pub mod gc;
 
 pub mod io;
@@ -118,26 +118,26 @@ pub mod mach;
 #[cfg(feature = "mc")]
 pub mod mc;
 
-#[cfg(feature = "mt")]
+#[cfg(all(feature = "mt", not(target_os = "watchos")))]
 pub mod mt;
 
 /// Metal
-#[cfg(feature = "mtl")]
+#[cfg(all(feature = "mtl", not(target_os = "watchos")))]
 pub mod mtl;
 
-#[cfg(feature = "mtl")]
+#[cfg(all(feature = "mtl", not(target_os = "watchos")))]
 pub mod mtl4;
 
 /// MetalKit
-#[cfg(feature = "mtk")]
+#[cfg(all(feature = "mtk", not(target_os = "watchos")))]
 pub mod mtk;
 
 /// MLCompute
-#[cfg(feature = "mlc")]
+#[cfg(all(feature = "mlc", not(target_os = "watchos")))]
 pub mod mlc;
 
 /// Metal Performance Shaders
-#[cfg(feature = "mps")]
+#[cfg(all(feature = "mps", not(target_os = "watchos")))]
 pub mod mps;
 
 #[cfg(feature = "ml")]
@@ -174,7 +174,7 @@ pub mod sys;
 pub mod sec;
 
 /// Video Toolbox
-#[cfg(feature = "vt")]
+#[cfg(all(feature = "vt", not(target_os = "watchos")))]
 pub mod vt;
 
 /// Accelerate vecLib vDSP
@@ -208,12 +208,23 @@ pub mod sn;
         target_os = "ios",
         all(target_os = "ios", target_abi = "macabi",),
         target_os = "tvos",
-        target_os = "watchos",
         target_os = "visionos"
     ),
     feature = "ui"
 ))]
 pub mod ui;
+
+// WatchKit uses UIKit images, but watchOS has no UIView or layout constraints.
+#[cfg(all(target_os = "watchos", feature = "ui"))]
+pub mod ui {
+    mod image;
+    pub use image::Image;
+    mod image_configuration;
+    pub use image_configuration::ImageCfg;
+
+    #[link(name = "UIKit", kind = "framework")]
+    unsafe extern "C" {}
+}
 
 /// UniformTypeIdentifiers
 #[cfg(feature = "ut")]
@@ -223,7 +234,7 @@ pub mod ut;
 pub mod un;
 
 /// Photos
-#[cfg(feature = "ph")]
+#[cfg(all(feature = "ph", not(target_os = "watchos")))]
 pub mod ph;
 
 /// CallKit
@@ -239,11 +250,17 @@ pub mod simd;
 #[cfg(feature = "spatial")]
 pub mod spatial;
 
-#[cfg(all(target_vendor = "apple", target_arch = "aarch64", feature = "swift"))]
+// The Swift calling convention and value layouts here assume 64-bit pointers.
+#[cfg(all(
+    target_vendor = "apple",
+    target_arch = "aarch64",
+    target_pointer_width = "64",
+    feature = "swift"
+))]
 pub mod swift;
 
 /// Vision
-#[cfg(feature = "vn")]
+#[cfg(all(feature = "vn", not(target_os = "watchos")))]
 pub mod vn;
 
 /// WatchConnectivity

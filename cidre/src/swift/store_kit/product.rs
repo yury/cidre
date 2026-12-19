@@ -1,10 +1,11 @@
-use crate::{api, arc, ns, swift, swift::abi};
-
-use crate::swift::{
-    FromSwift, SwiftMetadata,
-    concurrency::{self, AsyncCallArgs},
-    value::Storage,
+#[cfg(not(target_os = "watchos"))]
+use crate::{
+    api, arc, ns,
+    swift::concurrency::{self, AsyncCallArgs},
 };
+use crate::{swift, swift::abi};
+
+use crate::swift::{FromSwift, SwiftMetadata, value::Storage};
 
 crate::define_swift!(#[swift::struct("StoreKit.Product")] pub(crate) ProductValue);
 
@@ -12,6 +13,7 @@ crate::define_swift!(#[swift::struct("StoreKit.Product")] pub(crate) ProductValu
 // threads, and with it the wrapper and any array of them.
 crate::impl_swift_sendable!(ProductValue);
 
+#[cfg(not(target_os = "watchos"))]
 unsafe extern "custom" {
     /// `static func products<Identifiers: Collection>(for: Identifiers) async
     /// throws -> [Product] where Identifiers.Element == String`
@@ -22,6 +24,7 @@ unsafe extern "custom" {
     static PRODUCT_PRODUCTS_FOR_ASYNC_FN: u8;
 }
 
+#[cfg(not(target_os = "watchos"))]
 unsafe extern "C" {
     /// The conformance descriptor of `Array<Element>: Collection`, which the
     /// generic call above is instantiated through for `[String]`.
@@ -103,7 +106,10 @@ impl Product {
     #[doc(alias = "Product.displayPrice")]
     #[swift::call("StoreKit.Product(struct).displayPrice: String { get }")]
     pub fn display_price(&self) -> swift::String;
+}
 
+#[cfg(not(target_os = "watchos"))]
+impl Product {
     /// The `[String]: Collection` witness table the generic `products(for:)`
     /// is instantiated with, built once from the standard library's
     /// conformance descriptor.

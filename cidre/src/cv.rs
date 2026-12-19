@@ -32,15 +32,15 @@ pub mod pixel_format_description;
 pub use pixel_format_description::all_pixel_formats as pixel_format_desc_array_with_all_pixel_formats;
 pub use pixel_format_description::create as pixel_format_desc_create;
 
-#[cfg(feature = "mtl")]
+#[cfg(all(feature = "mtl", not(target_os = "watchos")))]
 pub mod metal;
-#[cfg(feature = "mtl")]
+#[cfg(all(feature = "mtl", not(target_os = "watchos")))]
 pub use metal::Texture as MetalTexture;
-#[cfg(feature = "mtl")]
+#[cfg(all(feature = "mtl", not(target_os = "watchos")))]
 pub use metal::TextureCache as MetalTextureCache;
-#[cfg(feature = "mtl")]
+#[cfg(all(feature = "mtl", not(target_os = "watchos")))]
 pub use metal::texture_cache_keys as metal_texture_cache_keys;
-#[cfg(feature = "mtl")]
+#[cfg(all(feature = "mtl", not(target_os = "watchos")))]
 pub use metal::texture_keys as metal_texture_keys;
 
 #[cfg(target_os = "macos")]

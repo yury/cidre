@@ -1,11 +1,10 @@
+#[cfg(not(target_os = "watchos"))]
 mod unit;
-pub use unit::Eq;
-pub use unit::EqFilterParameters as UnitEqFilterParamaters;
-pub use unit::EqFilterType as UnitEqFilterType;
-pub use unit::Unit;
-pub use unit::UnitEffect;
-pub use unit::UnitEq;
-pub use unit::UnitTimeEffect;
+#[cfg(not(target_os = "watchos"))]
+pub use unit::{
+    Eq, EqFilterParameters as UnitEqFilterParamaters, EqFilterType as UnitEqFilterType, Unit,
+    UnitEffect, UnitEq, UnitTimeEffect,
+};
 
 pub mod types;
 pub use types::Angular3dOrientation;

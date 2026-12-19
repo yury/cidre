@@ -1,4 +1,6 @@
+#[cfg(not(target_os = "watchos"))]
 mod display_layer;
+#[cfg(not(target_os = "watchos"))]
 pub use display_layer::DisplayLayer;
 
 mod video_renderer;

@@ -9,11 +9,12 @@ pub use types::VideoFrameAnalysisType;
 mod error;
 pub use error::Code as ErrorCode;
 
+#[cfg(not(target_os = "watchos"))]
 mod picture_in_picture_controller;
-pub use picture_in_picture_controller::PipController;
-pub use picture_in_picture_controller::PipControllerContentSrc;
-pub use picture_in_picture_controller::PipControllerDelegate;
-pub use picture_in_picture_controller::PipControllerDelegateImpl;
+#[cfg(not(target_os = "watchos"))]
+pub use picture_in_picture_controller::{
+    PipController, PipControllerContentSrc, PipControllerDelegate, PipControllerDelegateImpl,
+};
 
 #[cfg(any(target_os = "ios", target_os = "visionos"))]
 mod picture_in_picture_controller_video_call_support;
@@ -31,9 +32,12 @@ pub use player_view_controller::PlayerViewControllerDelegateImpl;
 #[cfg(any(target_os = "tvos"))]
 pub use player_view_controller::PlayerViewControllerSkippingBehavior;
 
+#[cfg(not(target_os = "watchos"))]
 mod picture_in_picture_controller_sample_buffer_display_layer_support;
-pub use picture_in_picture_controller_sample_buffer_display_layer_support::PipSampleBufPlayerDelegate;
-pub use picture_in_picture_controller_sample_buffer_display_layer_support::PipSampleBufPlayerDelegateImpl;
+#[cfg(not(target_os = "watchos"))]
+pub use picture_in_picture_controller_sample_buffer_display_layer_support::{
+    PipSampleBufPlayerDelegate, PipSampleBufPlayerDelegateImpl,
+};
 
 mod playback_route_selecting;
 pub use playback_route_selecting::AudioSessionRouteSelection;

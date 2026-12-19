@@ -1728,11 +1728,11 @@ impl Mpeg4Object {
 
 #[cfg(test)]
 mod tests {
-    use crate::at;
+    use crate::cat;
 
     #[test]
     fn basics() {
-        let asbd = at::audio::StreamBasicDesc::common_f32(44100.0, 2, false);
+        let asbd = cat::audio::StreamBasicDesc::common_f32(44100.0, 2, false);
         assert_eq!(asbd.interleaved_channels_num(), 1);
         assert!(!asbd.is_interleaved());
         assert!(asbd.is_common_f32());

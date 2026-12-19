@@ -1,4 +1,6 @@
-use crate::{arc, at::au, av, define_obj_type, ns, objc};
+#[cfg(not(target_os = "watchos"))]
+use crate::at::au;
+use crate::{arc, av, define_obj_type, ns, objc};
 
 #[cfg(feature = "blocks")]
 use crate::blocks;
@@ -40,6 +42,7 @@ impl Node {
     #[objc::msg_send(lastRenderTime)]
     pub fn last_render_time(&self) -> Option<arc::R<av::AudioTime>>;
 
+    #[cfg(not(target_os = "watchos"))]
     #[objc::msg_send(AUAudioUnit)]
     pub fn audio_unit(&self) -> arc::R<au::AudioUnit>;
 

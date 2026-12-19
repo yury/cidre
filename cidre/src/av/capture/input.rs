@@ -1,4 +1,4 @@
-use crate::{arc, av, define_cls, define_obj_type, ns, objc};
+use crate::{arc, av, define_obj_type, ns, objc};
 
 #[cfg(feature = "cm")]
 use crate::cm;
@@ -51,7 +51,7 @@ impl DeviceInput {
         error: *mut Option<&'ear ns::Error>,
     ) -> Option<arc::R<DeviceInput>>;
 
-    define_cls!(sym AVCaptureDeviceInput);
+    crate::define_cls!(sym AVCaptureDeviceInput);
 
     pub fn with_device<'ear>(device: &av::CaptureDevice) -> Result<arc::R<Self>, &'ear ns::Error> {
         let mut error = None;
@@ -200,7 +200,9 @@ impl Port {
 }
 
 pub mod port_notifications {
-    use crate::{api, ns};
+    use crate::api;
+    #[cfg(not(target_os = "watchos"))]
+    use crate::ns;
 
     #[doc(alias = "AVCaptureInputPortFormatDescriptionDidChangeNotification")]
     #[api::available(macos = 10.7, ios = 4.0, maccatalyst = 14.0, tvos = 17.0)]

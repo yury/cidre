@@ -4,7 +4,7 @@ use crate::{
     objc,
 };
 
-#[cfg(feature = "mt")]
+#[cfg(all(feature = "mt", not(target_os = "watchos")))]
 use crate::mt;
 
 define_obj_type!(

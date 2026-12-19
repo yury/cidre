@@ -33,6 +33,7 @@ pub use device::MicMode;
 pub use device::Pos as DevicePos;
 pub use device::PrimaryConstituentDeviceRestrictedSwitchingBehaviorConditions;
 pub use device::PrimaryConstituentDeviceSwitchingBehavior;
+#[cfg(not(target_os = "watchos"))]
 pub use device::RotationCoordinator as DeviceRotationCoordinator;
 pub use device::TorchMode;
 pub use device::Type as DeviceType;
@@ -85,7 +86,9 @@ pub use video_data_output::VideoDataOutputSampleBufDelegate;
 #[cfg(feature = "cm")]
 pub use video_data_output::VideoDataOutputSampleBufDelegateImpl;
 
+#[cfg(not(target_os = "watchos"))]
 pub mod video_preview_layer;
+#[cfg(not(target_os = "watchos"))]
 pub use video_preview_layer::VideoPreviewLayer;
 
 pub mod photo_output;

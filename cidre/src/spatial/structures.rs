@@ -50,7 +50,12 @@ impl Default for Rotation3D {
 
 /// The `swift` module carries hand-written aarch64 assembly, so it exists only
 /// where [`crate::swift`] itself does. The condition has to match that one.
-#[cfg(all(target_vendor = "apple", target_arch = "aarch64", feature = "swift"))]
+#[cfg(all(
+    target_vendor = "apple",
+    target_arch = "aarch64",
+    target_pointer_width = "64",
+    feature = "swift"
+))]
 mod swift_interop {
     use super::{Rotation3D, Vector3D};
     use crate::swift::{SwiftMetadata, SwiftType, abi};
@@ -86,7 +91,12 @@ mod tests {
         assert_eq!(16, align_of::<Rotation3D>());
     }
 
-    #[cfg(feature = "swift")]
+    #[cfg(all(
+        target_vendor = "apple",
+        target_arch = "aarch64",
+        target_pointer_width = "64",
+        feature = "swift"
+    ))]
     #[test]
     fn imported_layouts_match_swift_metadata() {
         use crate::swift::{SwiftMetadata, abi};

@@ -34,6 +34,7 @@ pub use capture::DeviceConfigurationLockGuard as CaptureDeviceConfigurationLockG
 pub use capture::DeviceFormat as CaptureDeviceFormat;
 pub use capture::DeviceInput as CaptureDeviceInput;
 pub use capture::DevicePos as CaptureDevicePos;
+#[cfg(not(target_os = "watchos"))]
 pub use capture::DeviceRotationCoordinator as CaptureDeviceRotationCoordinator;
 pub use capture::DeviceType as CaptureDeviceType;
 pub use capture::DiscoverySession as CaptureDeviceDiscoverySession;
@@ -70,6 +71,7 @@ pub use capture::VideoDataOutputSampleBufDelegate as CaptureVideoDataOutputSampl
 #[cfg(feature = "cm")]
 pub use capture::VideoDataOutputSampleBufDelegateImpl as CaptureVideoDataOutputSampleBufDelegateImpl;
 pub use capture::VideoOrienation as CaptureVideoOrienation;
+#[cfg(not(target_os = "watchos"))]
 pub use capture::VideoPreviewLayer as CaptureVideoPreviewLayer;
 pub use capture::VideoStabilizationMode as CaptureVideoStabilizationMode;
 pub use capture::WbChromaticityValues as CaptureWbChromaticityValues;
@@ -132,9 +134,9 @@ pub use player::QueuePlayer;
 pub use player::Status as PlayerStatus;
 pub use player::TimeControlStatus as PlayerTimeControlStatus;
 
-#[cfg(feature = "ca")]
+#[cfg(all(feature = "ca", not(target_os = "watchos")))]
 mod player_layer;
-#[cfg(feature = "ca")]
+#[cfg(all(feature = "ca", not(target_os = "watchos")))]
 pub use player_layer::PlayerLayer;
 
 pub mod asset;
@@ -267,6 +269,7 @@ pub use video::Codec as VideoCodec;
 pub use video::settings_keys as video_settings_keys;
 
 pub mod sample_buffer;
+#[cfg(not(target_os = "watchos"))]
 pub use sample_buffer::DisplayLayer as SampleBufDisplayLayer;
 #[cfg(all(feature = "blocks", feature = "dispatch"))]
 pub use sample_buffer::QueuedSampleBufRendering;
@@ -293,18 +296,6 @@ pub use kit::CaptureDeviceDirectionCoordinator;
 pub use kit::CaptureDeviceDirectionMap;
 #[cfg(feature = "av_kit")]
 pub use kit::ErrorCode as KitErrorCode;
-#[cfg(feature = "av_kit")]
-pub use kit::PipController;
-#[cfg(feature = "av_kit")]
-pub use kit::PipControllerContentSrc;
-#[cfg(feature = "av_kit")]
-pub use kit::PipControllerDelegate;
-#[cfg(feature = "av_kit")]
-pub use kit::PipControllerDelegateImpl;
-#[cfg(feature = "av_kit")]
-pub use kit::PipSampleBufPlayerDelegate;
-#[cfg(feature = "av_kit")]
-pub use kit::PipSampleBufPlayerDelegateImpl;
 #[cfg(all(feature = "av_kit", any(target_os = "ios", target_os = "visionos")))]
 pub use kit::PipViewCallController;
 #[cfg(feature = "av_kit")]
@@ -334,6 +325,11 @@ pub use kit::PlayerViewControllerDelegateImpl;
 pub use kit::PlayerViewControllerSkippingBehavior;
 #[cfg(feature = "av_kit")]
 pub use kit::VideoFrameAnalysisType;
+#[cfg(all(feature = "av_kit", not(target_os = "watchos")))]
+pub use kit::{
+    PipController, PipControllerContentSrc, PipControllerDelegate, PipControllerDelegateImpl,
+    PipSampleBufPlayerDelegate, PipSampleBufPlayerDelegateImpl,
+};
 
 #[cfg(all(feature = "av_kit", target_os = "ios"))]
 pub use kit::AnyInputPickerInteractionDelegate;

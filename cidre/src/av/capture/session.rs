@@ -3,7 +3,7 @@ use crate::{api, arc, av, cg, define_cls, define_obj_type, ns, objc};
 #[cfg(feature = "cm")]
 use crate::cm;
 
-#[cfg(feature = "dispatch")]
+#[cfg(all(feature = "dispatch", not(target_os = "watchos")))]
 use crate::dispatch;
 
 /// Constants indicating video orientation, for use with
@@ -453,6 +453,7 @@ impl Connection {
         output: &av::CaptureOutput,
     ) -> arc::R<Connection>;
 
+    #[cfg(not(target_os = "watchos"))]
     #[objc::init(initWithInputPort:videoPreviewLayer:)]
     pub fn init_with_port_preview_layer(
         self,
@@ -469,6 +470,7 @@ impl Connection {
         Self::alloc().init_with_ports(input, output)
     }
 
+    #[cfg(not(target_os = "watchos"))]
     pub fn with_preview_layer(
         input: &av::CaptureInputPort,
         layer: &av::CaptureVideoPreviewLayer,
@@ -482,6 +484,7 @@ impl Connection {
     #[objc::msg_send(output)]
     pub fn output(&self) -> Option<arc::R<av::CaptureOutput>>;
 
+    #[cfg(not(target_os = "watchos"))]
     #[objc::msg_send(videoPreviewLayer)]
     pub fn video_preview_layer(&self) -> Option<arc::R<av::CaptureVideoPreviewLayer>>;
 

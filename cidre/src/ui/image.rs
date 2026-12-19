@@ -1,4 +1,6 @@
-use crate::{arc, define_obj_type, ns, objc, ui};
+#[cfg(not(target_os = "watchos"))]
+use crate::ui;
+use crate::{arc, define_obj_type, ns, objc};
 
 define_obj_type!(
     #[doc(alias = "UIImage")]
