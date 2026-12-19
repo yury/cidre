@@ -525,7 +525,7 @@ pub fn rar_retain<T: objc::Obj>(id: Rar<T>) -> R<T> {
 mod tests {
     use crate::{arc, objc};
     use std::sync::{
-        Arc, Once,
+        Arc,
         atomic::{AtomicBool, Ordering},
     };
 
@@ -538,14 +538,6 @@ mod tests {
     }
 
     crate::define_obj_type!(WeakTestObj, D, WEAK_TEST_OBJ);
-
-    static INIT: Once = Once::new();
-
-    fn init_cls() {
-        INIT.call_once(|| {
-            let _ = WeakTestObj::cls();
-        });
-    }
 
     #[test]
     fn owner_pointer_layout() {
@@ -569,7 +561,6 @@ mod tests {
 
     #[test]
     fn retained_raw_round_trip() {
-        init_cls();
         let dropped = Arc::new(AtomicBool::new(false));
         let retained = WeakTestObj::with(D(Arc::clone(&dropped)));
         let ptr = retained.into_raw();
@@ -584,7 +575,6 @@ mod tests {
 
     #[test]
     fn weak_upgrades_while_strong_exists() {
-        init_cls();
         let dropped = Arc::new(AtomicBool::new(false));
         let o = WeakTestObj::with(D(Arc::clone(&dropped)));
         let w = arc::Weak::from_retained(&o);
@@ -595,7 +585,6 @@ mod tests {
 
     #[test]
     fn weak_clears_after_drop() {
-        init_cls();
         let dropped = Arc::new(AtomicBool::new(false));
         let dropped_in = Arc::clone(&dropped);
         let w = objc::ar_pool(|| {
@@ -611,7 +600,6 @@ mod tests {
 
     #[test]
     fn weak_clears_after_drop_no_ar_pool() {
-        init_cls();
         let dropped = Arc::new(AtomicBool::new(false));
         let dropped_in = Arc::clone(&dropped);
         let w = {
@@ -627,21 +615,18 @@ mod tests {
 
     #[test]
     fn weak_new_is_empty() {
-        init_cls();
         let w: arc::Weak<WeakTestObj> = arc::Weak::new();
         assert!(w.upgrade().is_none());
     }
 
     #[test]
     fn weak_default_is_empty() {
-        init_cls();
         let w: arc::Weak<WeakTestObj> = Default::default();
         assert!(w.upgrade().is_none());
     }
 
     #[test]
     fn weak_clone_tracks_slot() {
-        init_cls();
         let dropped = Arc::new(AtomicBool::new(false));
         let dropped_in = Arc::clone(&dropped);
         let w = objc::ar_pool(|| {

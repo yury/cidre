@@ -32,7 +32,8 @@ impl ItemProvider {
 
     #[objc::available(macos = 10.13, ios = 11.0, tvos = 11.0, watchos = 4.0)]
     pub fn with_obj<W: ItemProviderWriting>(object: &W) -> arc::R<Self> {
-        Self::alloc().init_with_obj(object)
+        // The initializer is newer than the class. Only its selector needs a guard.
+        Self::cls().alloc().init_with_obj(object)
     }
 
     /// The type identifiers the provider can load, the richest first.

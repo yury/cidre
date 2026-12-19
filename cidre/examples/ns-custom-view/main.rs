@@ -1,8 +1,5 @@
 //! A custom `NSView` subclass defined from Rust.
 //!
-//! Both the view and the app delegate use the experimental `static` form.
-//! Remove the final `static` argument to try lazy registration instead.
-//!
 //! `View` overrides `layout` (re-positions a label and shows the current size),
 //! `viewDidMoveToWindow`, `isFlipped` and the class method
 //! `requiresConstraintBasedLayout`, calling the `NSView` implementations through the
@@ -21,7 +18,7 @@ mod macos {
         layouts: usize,
     }
 
-    define_obj_type!(View(ns::View), ViewInner, CIDRE_CUSTOM_VIEW, static);
+    define_obj_type!(View(ns::View), ViewInner, CIDRE_CUSTOM_VIEW);
 
     #[objc::add_methods]
     impl View {
@@ -76,8 +73,7 @@ mod macos {
     define_obj_type!(
         AppD + ns::AppDelegateImpl,
         (),
-        CIDRE_CUSTOM_VIEW_APP_DELEGATE,
-        static
+        CIDRE_CUSTOM_VIEW_APP_DELEGATE
     );
 
     impl ns::AppDelegate for AppD {}

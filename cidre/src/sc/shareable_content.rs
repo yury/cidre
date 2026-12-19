@@ -214,19 +214,24 @@ mod tests {
 
     use super::ShareableContent;
 
-    define_obj_type!(OutputObj + OutputImpl, usize, OUTPUT_CLS);
+    define_obj_type!(OutputObj + OutputImpl, usize, CIDRE_TEST_SC_OUTPUT);
 
     impl Output for OutputObj {}
 
     #[objc::add_methods]
     impl OutputImpl for OutputObj {}
 
-    define_obj_type!(DelegateObj + DelegateImpl, usize, OUTPUT_CLS);
+    define_obj_type!(DelegateObj + DelegateImpl, usize, CIDRE_TEST_SC_DELEGATE);
 
     impl Delegate for DelegateObj {}
 
     #[objc::add_methods]
     impl DelegateImpl for DelegateObj {}
+
+    #[test]
+    fn distinct_stream_classes() {
+        assert_ne!(OutputObj::cls_ptr(), DelegateObj::cls_ptr());
+    }
 
     #[tokio::test]
     pub async fn current() {

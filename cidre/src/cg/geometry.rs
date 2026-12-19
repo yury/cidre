@@ -286,6 +286,7 @@ pub struct Vector {
     pub dy: Float,
 }
 
+#[cfg(target_pointer_width = "64")]
 impl From<(f32, f32)> for Point {
     fn from(value: (f32, f32)) -> Self {
         Self {
