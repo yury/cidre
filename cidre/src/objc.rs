@@ -240,7 +240,7 @@ impl<T: Obj, I: Sized + Default> ClassInstExtra<T, I> {
     }
 }
 
-/// Class registered at runtime with an explicit superclass.
+/// Objective-C class with an explicit superclass.
 ///
 /// The Rust payload `I` is stored in a real instance variable (see [`InnerSlot`]),
 /// so it is valid for any superclass and any allocation path.
@@ -263,13 +263,13 @@ impl<T: Obj, I: Sized + Default> ClassInstIvar<T, I> {
     }
 }
 
-/// Name of the instance variable holding the Rust payload of a runtime-registered subclass.
+/// Name of the instance variable holding the Rust payload of a subclass.
 #[doc(hidden)]
 pub const INNER_IVAR_NAME: &std::ffi::CStr = c"cidre_inner";
 
-/// Storage for the Rust payload of a runtime-registered subclass.
+/// Storage for the Rust payload of a subclass.
 ///
-/// Lives inside an instance variable declared with [`class_addIvar`]. The ivar is
+/// Lives inside an instance variable declared with [`class_addIvar`] or in Mach-O. The ivar is
 /// declared with pointer alignment plus padding, and the slot is aligned at runtime,
 /// so payloads with alignment greater than the allocator's are supported.
 #[doc(hidden)]
@@ -561,6 +561,8 @@ pub struct Id(Type);
 unsafe impl Send for Id {}
 
 impl Id {
+    crate::objc_class_symbols!(NSObject);
+
     /// `NSObject` class
     #[inline]
     pub fn cls() -> &'static Class<Id> {
@@ -627,6 +629,8 @@ pub struct Sel {
 pub mod autorelease_pool;
 mod exception;
 pub mod ns;
+#[doc(hidden)]
+pub mod static_class;
 pub use exception::{ExceptionPreprocessor, set_exception_preprocessor, try_catch};
 
 #[cfg(test)]
@@ -900,6 +904,7 @@ macro_rules! define_cls {
     };
     // The class is guaranteed by the deployment target.
     (sym $Name:ident) => {
+        $crate::objc_class_symbols!($Name);
         #[inline]
         pub fn cls() -> &'static $crate::objc::Class<Self> {
             unsafe { std::mem::transmute(Self::cls_ptr()) }
@@ -1009,9 +1014,9 @@ macro_rules! define_weak_cls {
     };
 }
 
-/// Defines an Objective-C object wrapper, or registers a new class at runtime.
+/// Defines an Objective-C object wrapper or a new class.
 ///
-/// Runtime-registered classes come in two flavours:
+/// New classes come in two flavours:
 ///
 /// - `define_obj_type!(Name + Trait.., Inner, CLS)` — a direct `NSObject` subclass,
 ///   optimized for delegates: the payload lives in the object's extra bytes.
@@ -1033,18 +1038,120 @@ macro_rules! define_weak_cls {
 ///
 /// Overridden methods are added without type encodings, so `NSInvocation`-based
 /// dispatch to them (e.g. `performSelector:withObject:afterDelay:`) is not supported.
+///
+/// # Experimental static classes
+///
+/// Append `static` to a module-level declaration on 64-bit Apple targets, e.g.
+/// `define_obj_type!(View(ns::View), State, MY_APP_VIEW, static)`. Use a unique
+/// Objective-C name and a strongly linked superclass or another static class.
+/// The image contains the class pair and ivar metadata. The runtime fixes up
+/// the ivar offset and calls `+load` to install methods and protocols before
+/// `main`. This reserves `+load` and moves setup cost to image load. The class
+/// has no `register_cls()` method. Omit `static` for lazy runtime registration.
 #[macro_export]
 macro_rules! define_obj_type {
+    (@offset $CLS:ident, static) => {
+        #[doc(hidden)]
+        #[inline]
+        pub fn inner_offset() -> usize {
+            unsafe extern "C" {
+                #[link_name = concat!("OBJC_IVAR_$_", stringify!($CLS), ".cidre_inner")]
+                static mut OFFSET: u32;
+            }
+            // libobjc fixes the offset during realization, before +load.
+            unsafe { OFFSET as usize }
+        }
+    };
+    (@offset $CLS:ident) => {
+        #[doc(hidden)]
+        pub fn inner_offset() -> usize {
+            static OFFSET: std::sync::OnceLock<usize> = std::sync::OnceLock::new();
+            *OFFSET.get_or_init(|| {
+                let cls: &$crate::objc::Class<Self> = Self::cls();
+                let ivar = cls
+                    .instance_var($crate::objc::INNER_IVAR_NAME)
+                    .expect(concat!("class ", stringify!($CLS), " has no cidre inner ivar"));
+                ivar.offset() as usize
+            })
+        }
+    };
+    (@class $ty:ident, $base:path, $name:ident, $kind:ident, $inner:ty, $size:expr, static) => {
+        $crate::objc_static_class!($ty, $base, $name, $size);
+        impl $ty {
+            $crate::objc_class_symbols!($name);
+
+            #[allow(dead_code)]
+            #[inline]
+            pub fn cls() -> &'static $crate::objc::$kind<Self, $inner> {
+                unsafe { &*Self::__CIDRE_CLASS_PAIR.0.cast() }
+            }
+
+            #[allow(dead_code)]
+            #[inline]
+            pub fn cls_ptr() -> *const std::ffi::c_void {
+                Self::__CIDRE_CLASS_PAIR.0
+            }
+        }
+    };
+    (@class $ty:ident, $base:path, $name:ident, $kind:ident, $inner:ty, $size:expr) => {
+        impl $ty {
+            #[allow(dead_code)]
+            pub fn register_cls() -> &'static $crate::objc::$kind<Self, $inner> {
+                let name = concat!(stringify!($name), "\0");
+                let super_cls: &'static $crate::objc::Class<$crate::objc::Id> =
+                    unsafe { std::mem::transmute(Self::super_cls()) };
+                let cls = unsafe { $crate::objc::objc_allocateClassPair(super_cls, name.as_ptr(), 0) };
+                let cls = cls.expect(concat!("can't allocate class pair ", stringify!($name)));
+                if $size != 0 {
+                    let added = unsafe {
+                        $crate::objc::class_addIvar(
+                            cls,
+                            $crate::objc::INNER_IVAR_NAME.as_ptr(),
+                            $size,
+                            std::mem::size_of::<usize>().trailing_zeros() as u8,
+                            c"?".as_ptr(),
+                        )
+                    };
+                    assert!(added, concat!("can't add inner ivar to ", stringify!($name)));
+                }
+                Self::cidre_install_methods(cls);
+                unsafe { $crate::objc::objc_registerClassPair(cls) };
+                unsafe { std::mem::transmute(cls) }
+            }
+
+            #[allow(dead_code)]
+            #[inline]
+            pub fn cls() -> &'static $crate::objc::$kind<Self, $inner> {
+                // Serialize lookup and registration when several threads race to create a class.
+                static CLS: std::sync::OnceLock<usize> = std::sync::OnceLock::new();
+                let ptr = *CLS.get_or_init(|| {
+                    let name = concat!(stringify!($name), "\0");
+                    match unsafe { $crate::objc::objc_getClass(name.as_ptr()) } {
+                        Some(c) => c as *const _ as usize,
+                        None => Self::register_cls() as *const _ as usize,
+                    }
+                });
+                unsafe { &*(ptr as *const $crate::objc::$kind<Self, $inner>) }
+            }
+
+            #[allow(dead_code)]
+            #[inline]
+            pub fn cls_ptr() -> *const std::ffi::c_void {
+                std::ptr::from_ref(Self::cls()).cast()
+            }
+        }
+    };
+
     (
         $(#[$outer:meta])*
         $vis:vis
-        $NewType:ident($BaseType:path) $(+ $TraitImpl:path)*, $InnerType:path, $CLS:ident) => {
+        $NewType:ident($BaseType:path) $(+ $TraitImpl:path)*, $InnerType:path, $CLS:ident $(, $mode:ident)?) => {
         $crate::define_obj_type!(
             $(#[$outer])*
             $vis
             $NewType($BaseType)
         );
-
+        $crate::define_obj_type!(@class $NewType, $BaseType, $CLS, ClassInstIvar, $InnerType, $crate::objc::InnerSlot::<$InnerType>::IVAR_SIZE $(, $mode)?);
 
         impl $NewType {
             #[allow(dead_code)]
@@ -1053,17 +1160,7 @@ macro_rules! define_obj_type {
                 <$BaseType>::cls()
             }
 
-            #[doc(hidden)]
-            pub fn inner_offset() -> usize {
-                static OFFSET: std::sync::OnceLock<usize> = std::sync::OnceLock::new();
-                *OFFSET.get_or_init(|| {
-                    let cls: &$crate::objc::Class<Self> = Self::cls();
-                    let ivar = cls
-                        .instance_var($crate::objc::INNER_IVAR_NAME)
-                        .expect(concat!("class ", stringify!($CLS), " has no cidre inner ivar"));
-                    ivar.offset() as usize
-                })
-            }
+            $crate::define_obj_type!(@offset $CLS $(, $mode)?);
 
             #[allow(dead_code)]
             #[inline]
@@ -1102,24 +1199,7 @@ macro_rules! define_obj_type {
                 f(self, unsafe { &mut *inner })
             }
 
-
-            #[allow(dead_code)]
-            pub fn register_cls() -> &'static $crate::objc::ClassInstIvar<Self, $InnerType> {
-                let name = concat!(stringify!($CLS), "\0");
-                let super_cls: &'static $crate::objc::Class<$crate::objc::Id> =
-                    unsafe { std::mem::transmute(Self::super_cls()) };
-                let cls = unsafe { $crate::objc::objc_allocateClassPair(super_cls, name.as_ptr(), 0) };
-                let cls = cls.expect(concat!("can't allocate class pair ", stringify!($CLS)));
-                let added = unsafe {
-                    $crate::objc::class_addIvar(
-                        cls,
-                        $crate::objc::INNER_IVAR_NAME.as_ptr(),
-                        $crate::objc::InnerSlot::<$InnerType>::IVAR_SIZE,
-                        std::mem::size_of::<usize>().trailing_zeros() as u8,
-                        c"?".as_ptr(),
-                    )
-                };
-                assert!(added, concat!("can't add inner ivar to ", stringify!($CLS)));
+            fn cidre_install_methods(cls: &$crate::objc::Class<$crate::objc::Id>) {
                 $(<Self as $TraitImpl>::cls_add_methods(cls);)*
                 $(<Self as $TraitImpl>::cls_add_protocol(cls);)*
                 {
@@ -1156,28 +1236,6 @@ macro_rules! define_obj_type {
                         $crate::objc::class_addMethod(cls, sel, imp, std::ptr::null());
                     }
                 }
-                unsafe { $crate::objc::objc_registerClassPair(cls) };
-                unsafe { std::mem::transmute(cls) }
-            }
-
-            #[allow(dead_code)]
-            #[inline]
-            pub fn cls() -> &'static $crate::objc::ClassInstIvar<Self, $InnerType> {
-                static CLS: std::sync::OnceLock<usize> = std::sync::OnceLock::new();
-                let ptr = *CLS.get_or_init(|| {
-                    let name = concat!(stringify!($CLS), "\0");
-                    match unsafe { $crate::objc::objc_getClass(name.as_ptr()) } {
-                        Some(c) => c as *const _ as usize,
-                        None => Self::register_cls() as *const _ as usize,
-                    }
-                });
-                unsafe { &*(ptr as *const $crate::objc::ClassInstIvar<Self, $InnerType>) }
-            }
-
-            #[allow(dead_code)]
-            #[inline]
-            pub fn cls_ptr() -> *const std::ffi::c_void {
-                Self::cls() as *const $crate::objc::ClassInstIvar<Self, $InnerType> as *const std::ffi::c_void
             }
 
             /// Allocates an instance and stores `inner`; call an initializer next.
@@ -1205,13 +1263,13 @@ macro_rules! define_obj_type {
     (
         $(#[$outer:meta])*
         $vis:vis
-        $NewType:ident($BaseType:path) $(+ $TraitImpl:path)*, (), $CLS:ident) => {
+        $NewType:ident($BaseType:path) $(+ $TraitImpl:path)*, (), $CLS:ident $(, $mode:ident)?) => {
         $crate::define_obj_type!(
             $(#[$outer])*
             $vis
             $NewType($BaseType)
         );
-
+        $crate::define_obj_type!(@class $NewType, $BaseType, $CLS, ClassInstIvar, (), 0 $(, $mode)?);
 
         impl $NewType {
             #[allow(dead_code)]
@@ -1220,13 +1278,7 @@ macro_rules! define_obj_type {
                 <$BaseType>::cls()
             }
 
-            #[allow(dead_code)]
-            pub fn register_cls() -> &'static $crate::objc::ClassInstIvar<Self, ()> {
-                let name = concat!(stringify!($CLS), "\0");
-                let super_cls: &'static $crate::objc::Class<$crate::objc::Id> =
-                    unsafe { std::mem::transmute(Self::super_cls()) };
-                let cls = unsafe { $crate::objc::objc_allocateClassPair(super_cls, name.as_ptr(), 0) };
-                let cls = cls.expect(concat!("can't allocate class pair ", stringify!($CLS)));
+            fn cidre_install_methods(cls: &$crate::objc::Class<$crate::objc::Id>) {
                 $(<Self as $TraitImpl>::cls_add_methods(cls);)*
                 $(<Self as $TraitImpl>::cls_add_protocol(cls);)*
                 {
@@ -1234,29 +1286,6 @@ macro_rules! define_obj_type {
                     use $crate::objc::OwnMethods as _;
                     Self::cls_add_own_methods(cls);
                 }
-
-                unsafe { $crate::objc::objc_registerClassPair(cls) };
-                unsafe { std::mem::transmute(cls) }
-            }
-
-            #[allow(dead_code)]
-            #[inline]
-            pub fn cls() -> &'static $crate::objc::ClassInstIvar<Self, ()> {
-                static CLS: std::sync::OnceLock<usize> = std::sync::OnceLock::new();
-                let ptr = *CLS.get_or_init(|| {
-                    let name = concat!(stringify!($CLS), "\0");
-                    match unsafe { $crate::objc::objc_getClass(name.as_ptr()) } {
-                        Some(c) => c as *const _ as usize,
-                        None => Self::register_cls() as *const _ as usize,
-                    }
-                });
-                unsafe { &*(ptr as *const $crate::objc::ClassInstIvar<Self, ()>) }
-            }
-
-            #[allow(dead_code)]
-            #[inline]
-            pub fn cls_ptr() -> *const std::ffi::c_void {
-                Self::cls() as *const $crate::objc::ClassInstIvar<Self, ()> as *const std::ffi::c_void
             }
 
             #[allow(dead_code)]
@@ -1274,13 +1303,13 @@ macro_rules! define_obj_type {
     (
         $(#[$outer:meta])*
         $vis:vis
-        $NewType:ident $(+ $TraitImpl:path)*, $InnerType:path, $CLS:ident) => {
+        $NewType:ident $(+ $TraitImpl:path)*, $InnerType:path, $CLS:ident $(, $mode:ident)?) => {
         $crate::define_obj_type!(
             $(#[$outer])*
             $vis
             $NewType(objc::Id)
         );
-
+        $crate::define_obj_type!(@class $NewType, $crate::objc::Id, $CLS, ClassInstExtra, $InnerType, 0 $(, $mode)?);
 
         impl $NewType {
             #[allow(dead_code)]
@@ -1307,11 +1336,7 @@ macro_rules! define_obj_type {
                 }
             }
 
-            #[allow(dead_code)]
-            pub fn register_cls() -> &'static $crate::objc::ClassInstExtra<Self, $InnerType> {
-                let name = concat!(stringify!($CLS), "\0");
-                let cls = unsafe { $crate::objc::objc_allocateClassPair($crate::objc::Id::cls(), name.as_ptr(), 0) };
-                let cls = cls.unwrap();
+            fn cidre_install_methods(cls: &$crate::objc::Class<$crate::objc::Id>) {
                 $(<Self as $TraitImpl>::cls_add_methods(cls);)*
                 $(<Self as $TraitImpl>::cls_add_protocol(cls);)*
                 {
@@ -1366,29 +1391,6 @@ macro_rules! define_obj_type {
                         $crate::objc::class_addMethod(cls, sel, imp, std::ptr::null());
                     }
                 }
-                unsafe { $crate::objc::objc_registerClassPair(cls) };
-                unsafe { std::mem::transmute(cls) }
-            }
-
-            #[allow(dead_code)]
-            pub fn cls() -> &'static $crate::objc::ClassInstExtra<Self, $InnerType> {
-                // Once per process, whatever the thread: two threads both finding no class
-                // would both allocate the pair, and the second allocation fails.
-                static CLS: std::sync::OnceLock<usize> = std::sync::OnceLock::new();
-                let ptr = *CLS.get_or_init(|| {
-                    let name = concat!(stringify!($CLS), "\0");
-                    match unsafe { $crate::objc::objc_getClass(name.as_ptr()) } {
-                        Some(c) => c as *const _ as usize,
-                        None => Self::register_cls() as *const _ as usize,
-                    }
-                });
-                unsafe { &*(ptr as *const $crate::objc::ClassInstExtra<Self, $InnerType>) }
-            }
-
-            #[allow(dead_code)]
-            #[inline]
-            pub fn cls_ptr() -> *const std::ffi::c_void {
-                Self::cls() as *const $crate::objc::ClassInstExtra<Self, $InnerType> as *const std::ffi::c_void
             }
 
             #[allow(dead_code)]
@@ -1400,13 +1402,13 @@ macro_rules! define_obj_type {
     (
         $(#[$outer:meta])*
         $vis:vis
-        $NewType:ident $(+ $TraitImpl:path)*, (), $CLS:ident) => {
+        $NewType:ident $(+ $TraitImpl:path)*, (), $CLS:ident $(, $mode:ident)?) => {
         $crate::define_obj_type!(
             $(#[$outer])*
             $vis
             $NewType(objc::Id)
         );
-
+        $crate::define_obj_type!(@class $NewType, $crate::objc::Id, $CLS, ClassInstExtra, (), 0 $(, $mode)?);
 
         impl $NewType {
             #[allow(dead_code)]
@@ -1415,11 +1417,7 @@ macro_rules! define_obj_type {
                 $crate::objc::Id::cls()
             }
 
-            #[allow(dead_code)]
-            pub fn register_cls() -> &'static $crate::objc::ClassInstExtra<Self, ()> {
-                let name = concat!(stringify!($CLS), "\0");
-                let cls = unsafe { $crate::objc::objc_allocateClassPair($crate::objc::Id::cls(), name.as_ptr(), 0) };
-                let cls = cls.unwrap();
+            fn cidre_install_methods(cls: &$crate::objc::Class<$crate::objc::Id>) {
                 $(<Self as $TraitImpl>::cls_add_methods(cls);)*
                 $(<Self as $TraitImpl>::cls_add_protocol(cls);)*
                 {
@@ -1427,24 +1425,6 @@ macro_rules! define_obj_type {
                     use $crate::objc::OwnMethods as _;
                     Self::cls_add_own_methods(cls);
                 }
-
-                unsafe { $crate::objc::objc_registerClassPair(cls) };
-                unsafe { std::mem::transmute(cls) }
-            }
-
-            #[allow(dead_code)]
-            pub fn cls() -> &'static $crate::objc::ClassInstExtra<Self, ()> {
-                // Once per process, whatever the thread: two threads both finding no class
-                // would both allocate the pair, and the second allocation fails.
-                static CLS: std::sync::OnceLock<usize> = std::sync::OnceLock::new();
-                let ptr = *CLS.get_or_init(|| {
-                    let name = concat!(stringify!($CLS), "\0");
-                    match unsafe { $crate::objc::objc_getClass(name.as_ptr()) } {
-                        Some(c) => c as *const _ as usize,
-                        None => Self::register_cls() as *const _ as usize,
-                    }
-                });
-                unsafe { &*(ptr as *const $crate::objc::ClassInstExtra<Self, ()>) }
             }
 
             #[allow(dead_code)]
