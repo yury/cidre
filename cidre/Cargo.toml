@@ -295,19 +295,19 @@ visionos_27_2 = ["visionos_27_1"]
 
 [dependencies]
 
-parking_lot = { optional = true, version = "0.12" }
+parking_lot = { optional = true, version = "0.13" }
 cidre-macros = { version = "0.14.0", path = "../cidre-macros" }
 # cidre-macros = { version = "0.14.0" }
 half = { optional = true, version = "2.6" }
 
 [target.'cfg(target_os = "macos")'.dependencies]
 # only used by the macOS-only `am` module
-tokio = { optional = true, version = "1", default-features = false, features = ["macros", "rt", "rt-multi-thread", "time", "net", "process", "io-util"] }
+tokio = { optional = true, version = "1", default-features = false, features = ["macros", "rt", "rt-multi-thread", "time", "net", "process", "io-util", "parking_lot"] }
 
 [dev-dependencies]
 criterion = "0.8"
 clap = { version = "4.5", features = ["default", "derive"] }
-tokio = { version = "1", features = ["macros", "rt", "signal", "sync"] }
+tokio = { version = "1", features = ["macros", "rt", "signal", "sync", "parking_lot"] }
 mimalloc = { version = "0.1" }
 uuid = { version = "1.9", features = ["v4", "v7", "fast-rng", "serde"] }
 
