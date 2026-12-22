@@ -178,6 +178,10 @@ impl Res {
 
     #[objc::msg_send(label)]
     pub fn label(&self) -> Option<arc::R<ns::String>>;
+
+    /// Returns the previous purgeable state.
+    #[objc::msg_send(setPurgeableState:)]
+    pub fn set_purgeable_state(&mut self, state: mtl::PurgableState) -> mtl::PurgableState;
 }
 
 #[cfg(test)]
