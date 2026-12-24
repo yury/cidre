@@ -1,0 +1,19 @@
+name: Rust preview
+
+# The only place the OS 27 API (MusicUnderstanding, Speech capture) builds and
+# runs. Its runners are scarce, and continue-on-error does not cover a job that
+# never gets one, so it is kept out of the main workflow's result.
+on:
+  push:
+    branches: [ "main" ]
+  pull_request:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    uses: ./.github/workflows/checks.yml
+    with:
+      os: xcode-27
+      xcode: /Applications/Xcode_27.app
+      macos: macos_27_0

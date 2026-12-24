@@ -6,9 +6,6 @@ on:
   pull_request:
     branches: [ "main" ]
 
-env:
-  CARGO_TERM_COLOR: always
-
 jobs:
   build:
     strategy:
@@ -24,100 +21,9 @@ jobs:
           - os: macos-26
             xcode: /Applications/Xcode_26.6.app
             macos: macos_26_0
-          # The only place the OS 27 API (MusicUnderstanding, Speech capture)
-          # builds and runs. A preview image, so it may fail without failing
-          # the run.
-          - os: xcode-27
-            xcode: /Applications/Xcode_27.app
-            macos: macos_27_0
-            preview: true
 
-    runs-on: ${{ matrix.os }}
-    continue-on-error: ${{ matrix.preview == true }}
-
-    steps:
-    - uses: actions/checkout@v7
-    - uses: dtolnay/rust-toolchain@stable
-    - name: ls apps
-      run: ls -la /Applications
-    - name: os ver
-      run: sw_vers
-    - name: switch xcode
-      run: sudo xcode-select -s '${{ matrix.xcode }}'
-    - name: list sdks
-      run: xcodebuild -showsdks
-    - name: macosx sdk version
-      run: xcodebuild -version -sdk macosx
-
-    - name: add targets
-      run: >
-          rustup target add aarch64-apple-ios &&
-          rustup target add aarch64-apple-ios-sim &&
-          rustup target add aarch64-apple-watchos &&
-          rustup target add aarch64-apple-watchos-sim &&
-          rustup target add x86_64-apple-darwin &&
-          rustup +nightly target add aarch64-apple-darwin &&
-          rustup +nightly target add aarch64-apple-ios &&
-          rustup component add rust-src --toolchain nightly-aarch64-apple-darwin
-
-    - name: Build
-      run: ./build.sh
-
-    - name: Test tooling
-      run: |
-        cargo test -p cidre-macros
-        cargo test --manifest-path cargo-box/Cargo.toml
-
-    - name: Test Blocks allocator ownership
-      run: cargo test -p cidre --test blocks_allocator
-
-    - name: Check reduced AppKit features
-      run: |
-        cargo check -p cidre --lib --no-default-features --features app
-        cargo check -p cidre --lib --no-default-features --features app,ca
-        cargo check -p cidre --lib --no-default-features --features app,blocks,ca
-
-    - name: Test ns
-      run: 'RUST_BACKTRACE=1 cargo t --features="macos_14_0" ns::'
-
-    - name: Test nullable UserDefaults with release LTO
-      if: matrix.os == 'macos-15'
-      env:
-        CARGO_PROFILE_RELEASE_LTO: thin
-        CARGO_PROFILE_RELEASE_CODEGEN_UNITS: 1
-        MACOSX_DEPLOYMENT_TARGET: '15.0'
-      run: |
-        rustup toolchain install 1.100.0 --profile minimal
-        cargo +1.100.0 test --release \
-          -p cidre --no-default-features --features ns,macos_15_0 \
-          --test nullable_user_defaults \
-          -- --exact missing_defaults_returns_none --nocapture
-
-    - name: Test cf
-      run: 'RUST_BACKTRACE=1 cargo t --features="macos_14_0" cf::'
-
-    # The Swift bindings for this runner's OS, and the audit of every Swift
-    # symbol they link, which skips what this OS is too old to have.
-    # One test at a time, so a crash is reported against the test it happened
-    # in rather than whichever were running beside it.
-    - name: Test swift
-      run: >
-          RUST_BACKTRACE=1 cargo t --lib --features="${{ matrix.macos }},async" swift::
-          -- --nocapture --test-threads=1
-
-    # The runners keep no crash reports, so a crash is rerun under lldb, which
-    # prints where it happened.
-    - name: Backtrace
-      if: failure()
-      run: |
-        BIN=$(cargo t --lib --features="${{ matrix.macos }},async" --no-run --message-format=json 2>/dev/null \
-          | jq -r 'select(.profile.test == true and .target.name == "cidre") | .executable' | tail -1)
-        echo "test binary: $BIN"
-        lldb --batch \
-          -o "settings set target.process.stop-on-exec false" \
-          -o run \
-          -k "thread backtrace all" \
-          -k "register read" \
-          -k "disassemble --pc --count 24" \
-          -k "quit 1" \
-          -- "$BIN" swift:: --nocapture --test-threads=1
+    uses: ./.github/workflows/checks.yml
+    with:
+      os: ${{ matrix.os }}
+      xcode: ${{ matrix.xcode }}
+      macos: ${{ matrix.macos }}
