@@ -32,6 +32,9 @@ pub use connection_group::ConnectionGroupNewConnectionHandler;
 pub mod content_context;
 pub use content_context::ContentCtx;
 
+pub mod ip_options;
+pub use ip_options::IpVersion;
+
 pub mod tcp_options;
 
 pub mod tls_options;

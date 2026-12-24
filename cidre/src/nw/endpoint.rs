@@ -43,6 +43,30 @@ impl Endpoint {
     }
 }
 
+impl Endpoint {
+    /// The IP address of an address endpoint, without the port.
+    #[doc(alias = "nw_endpoint_copy_address_string")]
+    #[crate::api::available(macos = 10.14, ios = 12.0, watchos = 5.0, tvos = 12.0)]
+    pub fn addr_c_string(&self) -> Option<CString> {
+        unsafe extern "C-unwind" {
+            fn nw_endpoint_copy_address_string(endpoint: &Endpoint) -> *mut c_char;
+        }
+        unsafe extern "C" {
+            fn free(ptr: *mut std::ffi::c_void);
+        }
+        // Network.framework returns a malloc-owned C string, or NULL.
+        unsafe {
+            let ptr = nw_endpoint_copy_address_string(self);
+            if ptr.is_null() {
+                return None;
+            }
+            let result = CStr::from_ptr(ptr).to_owned();
+            free(ptr.cast());
+            Some(result)
+        }
+    }
+}
+
 /// Host Endpoints
 impl Endpoint {
     #[doc(alias = "nw_endpoint_create_host")]

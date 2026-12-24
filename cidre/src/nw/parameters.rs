@@ -13,6 +13,12 @@ unsafe impl Sync for Params {}
 pub type ParamsCfgProtocolBlock = blocks::SyncBlock<fn(options: &mut nw::ProtocolOpts)>;
 
 impl Params {
+    #[doc(alias = "nw_parameters_copy_default_protocol_stack")]
+    #[api::available(macos = 10.14, ios = 12.0, watchos = 5.0, tvos = 12.0)]
+    pub fn default_protocol_stack(&self) -> arc::R<ProtocolStack> {
+        unsafe { nw_parameters_copy_default_protocol_stack(self) }
+    }
+
     #[doc(alias = "nw_parameters_create")]
     #[inline]
     pub fn new() -> arc::R<Self> {
@@ -344,8 +350,20 @@ define_obj_type!(
     pub ProtocolStack(ns::Id)
 );
 
+impl ProtocolStack {
+    #[doc(alias = "nw_protocol_stack_copy_internet_protocol")]
+    #[api::available(macos = 10.14, ios = 12.0, watchos = 5.0, tvos = 12.0)]
+    pub fn internet_protocol(&self) -> Option<arc::R<nw::ProtocolOpts>> {
+        unsafe { nw_protocol_stack_copy_internet_protocol(self) }
+    }
+}
+
 #[api::weak]
 unsafe extern "C-unwind" {
+    fn nw_parameters_copy_default_protocol_stack(params: &Params) -> arc::R<ProtocolStack>;
+    fn nw_protocol_stack_copy_internet_protocol(
+        stack: &ProtocolStack,
+    ) -> Option<arc::R<nw::ProtocolOpts>>;
     fn nw_parameters_create() -> arc::R<Params>;
     fn nw_parameters_copy(params: &Params) -> Option<arc::R<Params>>;
 
