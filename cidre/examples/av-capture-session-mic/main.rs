@@ -10,7 +10,7 @@ impl AudioDataOutputSampleBufDelegate for OutputDelegate {}
 
 #[objc::add_methods]
 impl AudioDataOutputSampleBufDelegateImpl for OutputDelegate {
-    extern "C" fn impl_capture_output_did_output_sample_buf_from_connection(
+    extern "C-unwind" fn impl_capture_output_did_output_sample_buf_from_connection(
         &mut self,
         _cmd: Option<&cidre::objc::Sel>,
         _output: &av::CaptureOutput,

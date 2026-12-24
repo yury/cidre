@@ -15,7 +15,7 @@ mod macos {
 
     #[objc::add_methods]
     impl SpeechSynthesizerDelegateImpl for SynthDelegate {
-        extern "C" fn impl_speech_synthesizer_did_start_speech_utterance(
+        extern "C-unwind" fn impl_speech_synthesizer_did_start_speech_utterance(
             &mut self,
             _cmd: Option<&objc::Sel>,
             _synthesizer: &av::SpeechSynthesizer,
@@ -24,7 +24,7 @@ mod macos {
             println!("did start");
         }
 
-        extern "C" fn impl_speech_synthesizer_did_finish_speech_utterance(
+        extern "C-unwind" fn impl_speech_synthesizer_did_finish_speech_utterance(
             &mut self,
             _cmd: Option<&objc::Sel>,
             _synthesizer: &av::SpeechSynthesizer,

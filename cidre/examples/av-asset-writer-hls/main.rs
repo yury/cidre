@@ -23,7 +23,7 @@ mod macos {
 
     #[objc::add_methods]
     impl sc::StreamOutputImpl for OutputDelegate {
-        extern "C" fn impl_stream_did_output_sample_buf(
+        extern "C-unwind" fn impl_stream_did_output_sample_buf(
             &mut self,
             _cmd: Option<&cidre::objc::Sel>,
             _stream: &sc::Stream,
@@ -121,7 +121,7 @@ mod macos {
 
     #[objc::add_methods]
     impl av::AssetWriterDelegateImpl for WriterDelegate {
-        extern "C" fn impl_asset_writer_did_output_segment_data_with_report(
+        extern "C-unwind" fn impl_asset_writer_did_output_segment_data_with_report(
             &mut self,
             _cmd: Option<&objc::Sel>,
             _writer: &av::AssetWriter,

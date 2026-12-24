@@ -14,7 +14,7 @@ impl ResultsObserving for ResultsObs {}
 
 #[objc::add_methods]
 impl sn::ResultsObservingImpl for ResultsObs {
-    extern "C" fn impl_request_did_produce_result(
+    extern "C-unwind" fn impl_request_did_produce_result(
         &mut self,
         _cmd: Option<&objc::Sel>,
         _request: &sn::Request,
@@ -27,7 +27,7 @@ impl sn::ResultsObservingImpl for ResultsObs {
         }
     }
 
-    extern "C" fn impl_request_did_fail_with_err(
+    extern "C-unwind" fn impl_request_did_fail_with_err(
         &mut self,
         _cmd: Option<&objc::Sel>,
         _request: &sn::Request,

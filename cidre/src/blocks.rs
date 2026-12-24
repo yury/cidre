@@ -88,7 +88,7 @@ macro_rules! call {
         impl<$($t,)* R, Attr> Block<fn($($t,)*) -> R, Attr> {
             pub fn call(&mut self, $($a: $t),*) -> R {
                 let layout: &Layout1 = unsafe { std::mem::transmute(&self.0) };
-                let f: extern "C" fn(literal: &mut Self $(, $t)*) -> R = unsafe { std::mem::transmute(layout.invoke) };
+                let f: extern "C-unwind" fn(literal: &mut Self $(, $t)*) -> R = unsafe { std::mem::transmute(layout.invoke) };
                 f(self $(, $a)*)
             }
         }
@@ -97,7 +97,7 @@ macro_rules! call {
 
 macro_rules! invoke {
     ($name:ident: $($a:ident: $t:ident),*) => {
-        extern "C" fn $name<$($t,)* R>(&mut self, $($a: $t),*) -> R
+        extern "C-unwind" fn $name<$($t,)* R>(&mut self, $($a: $t),*) -> R
         where
             Closure: FnMut($($t,)*) -> R,
         {
@@ -269,7 +269,7 @@ impl<A: ?Sized, Attr> Block<fn(a: &A), Attr> {
     #[inline]
     pub fn handle(&mut self, a: &A) {
         let layout: &Layout1 = unsafe { std::mem::transmute(&self.0) };
-        let f: extern "C" fn(literal: &mut Self, a: &A) =
+        let f: extern "C-unwind" fn(literal: &mut Self, a: &A) =
             unsafe { std::mem::transmute(layout.invoke) };
         f(self, a)
     }
@@ -279,7 +279,7 @@ impl<A, Attr> Block<fn(a: Option<&A>), Attr> {
     #[inline]
     pub fn handle(&mut self, a: Option<&A>) {
         let layout: &Layout1 = unsafe { std::mem::transmute(&self.0) };
-        let f: extern "C" fn(literal: &mut Self, a: Option<&A>) =
+        let f: extern "C-unwind" fn(literal: &mut Self, a: Option<&A>) =
             unsafe { std::mem::transmute(layout.invoke) };
         f(self, a)
     }
@@ -289,7 +289,7 @@ impl<A, B, Attr> Block<fn(a: Option<&A>, b: Option<&B>), Attr> {
     #[inline]
     pub fn handle(&mut self, a: Option<&A>, b: Option<&B>) {
         let layout: &Layout1 = unsafe { std::mem::transmute(&self.0) };
-        let f: extern "C" fn(literal: &mut Self, a: Option<&A>, b: Option<&B>) =
+        let f: extern "C-unwind" fn(literal: &mut Self, a: Option<&A>, b: Option<&B>) =
             unsafe { std::mem::transmute(layout.invoke) };
         f(self, a, b)
     }
@@ -525,7 +525,9 @@ unsafe extern "C-unwind" {
 #[cfg(test)]
 mod tests {
 
-    use crate::{blocks, dispatch};
+    use std::panic::{AssertUnwindSafe, catch_unwind};
+
+    use crate::{blocks, dispatch, ns};
 
     #[derive(Debug)]
     struct Foo;
@@ -550,6 +552,37 @@ mod tests {
         // q.async_once(move || println!("nice {rc:?}"));
 
         println!("finished");
+    }
+
+    #[test]
+    fn panic_unwinds_through_block() {
+        let mut heap = blocks::EscBlock::<fn()>::new0(|| panic!("heap"));
+        assert!(catch_unwind(AssertUnwindSafe(|| heap.call())).is_err());
+
+        let mut closure = || panic!("stack");
+        let mut stack = unsafe { blocks::NoEscBlock::<fn()>::stack0(&mut closure) };
+        assert!(catch_unwind(AssertUnwindSafe(|| stack.call())).is_err());
+
+        let mut handler = blocks::ErrCh::<ns::Error>::new1(|_| panic!("handle"));
+        assert!(catch_unwind(AssertUnwindSafe(|| handler.handle(None))).is_err());
+    }
+
+    #[test]
+    fn exception_unwinds_through_block() {
+        let reason = ns::str!(c"from block");
+        let mut block = blocks::EscBlock::<fn()>::new0(move || ns::Exception::raise(reason));
+        let ex = ns::try_catch(|| block.call()).expect_err("exception");
+        assert!(ex.reason().unwrap().eq(reason));
+
+        // with Foundation frames between the block and the handler
+        let one = ns::Number::with_i32(1);
+        let two = ns::Number::with_i32(2);
+        let mut arr = ns::ArrayMut::with_capacity(2);
+        arr.push(&*two);
+        arr.push(&*one);
+        let ex = ns::try_catch(|| arr.sort_using_comparator(|_, _| ns::Exception::raise(reason)))
+            .expect_err("exception");
+        assert!(ex.reason().unwrap().eq(reason));
     }
 }
 

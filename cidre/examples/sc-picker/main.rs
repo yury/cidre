@@ -13,7 +13,7 @@ impl sc::ContentSharingPickerObserver for Observer {}
 
 #[objc::add_methods]
 impl sc::ContentSharingPickerObserverImpl for Observer {
-    extern "C" fn impl_picker_did_cancel_for_stream(
+    extern "C-unwind" fn impl_picker_did_cancel_for_stream(
         &mut self,
         _cmd: Option<&objc::Sel>,
         _picker: &mut sc::ContentSharingPicker,
@@ -22,7 +22,7 @@ impl sc::ContentSharingPickerObserverImpl for Observer {
         println!("Cancel")
     }
 
-    extern "C" fn impl_picker_did_update_with_filter_for_stream(
+    extern "C-unwind" fn impl_picker_did_update_with_filter_for_stream(
         &mut self,
         _cmd: Option<&objc::Sel>,
         _picker: &mut sc::ContentSharingPicker,
@@ -32,7 +32,7 @@ impl sc::ContentSharingPickerObserverImpl for Observer {
         println!("Picker did update with filter: {:?}", filter);
     }
 
-    extern "C" fn impl_picker_start_did_fail_with_err(
+    extern "C-unwind" fn impl_picker_start_did_fail_with_err(
         &mut self,
         _cmd: Option<&objc::Sel>,
         err: &ns::Error,

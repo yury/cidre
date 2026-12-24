@@ -1634,18 +1634,53 @@ mod tests2 {
 
     #[objc::add_methods]
     impl FooImpl for Bla {
-        extern "C" fn impl_count(&self, _cmd: Option<&objc::Sel>) -> usize {
+        extern "C-unwind" fn impl_count(&self, _cmd: Option<&objc::Sel>) -> usize {
             0
         }
 
-        extern "C" fn impl_new_obj(&self, _cmd: Option<&objc::Sel>) -> arc::R<ns::String> {
+        extern "C-unwind" fn impl_new_obj(&self, _cmd: Option<&objc::Sel>) -> arc::R<ns::String> {
             ns::String::new()
         }
 
-        extern "C" fn impl_prop_ar(&self, _cmd: Option<&objc::Sel>) -> arc::Rar<ns::String> {
+        extern "C-unwind" fn impl_prop_ar(&self, _cmd: Option<&objc::Sel>) -> arc::Rar<ns::String> {
             let s = ns::str!(c"test");
             return_rar!(s)
         }
+    }
+
+    define_obj_type!(UnwindFoo + FooImpl, usize, UNWIND_FOO);
+
+    impl Foo for UnwindFoo {
+        fn direct_fn(&self) {}
+    }
+
+    #[objc::add_methods]
+    impl FooImpl for UnwindFoo {
+        extern "C-unwind" fn impl_count(&self, _cmd: Option<&objc::Sel>) -> usize {
+            panic!("count")
+        }
+
+        extern "C-unwind" fn impl_new_obj(&self, _cmd: Option<&objc::Sel>) -> arc::R<ns::String> {
+            ns::Exception::raise(ns::str!(c"newObj"))
+        }
+
+        extern "C-unwind" fn impl_prop_ar(&self, _cmd: Option<&objc::Sel>) -> arc::Rar<ns::String> {
+            ns::Exception::raise(ns::str!(c"prop"))
+        }
+    }
+
+    #[test]
+    fn protocol_methods_unwind() {
+        use std::panic::{AssertUnwindSafe, catch_unwind};
+
+        let foo = UnwindFoo::with(0);
+        assert!(catch_unwind(AssertUnwindSafe(|| foo.count())).is_err());
+
+        let ex = ns::try_catch(|| foo.new_obj()).expect_err("exception");
+        assert!(ex.reason().unwrap().eq(ns::str!(c"newObj")));
+
+        let ex = ns::try_catch(|| foo.prop()).expect_err("exception");
+        assert!(ex.reason().unwrap().eq(ns::str!(c"prop")));
     }
 
     #[test]
@@ -1887,6 +1922,64 @@ mod tests2 {
         fn hash(&self) -> usize {
             self.super_hash().wrapping_add(*self.inner() as usize)
         }
+    }
+
+    #[derive(Default)]
+    struct UnwindInner {
+        _tag: usize,
+    }
+
+    define_obj_type!(UnwindId(ns::Id), UnwindInner, UNWIND_ID);
+
+    #[objc::add_methods]
+    impl UnwindId {
+        #[objc::overrides(init)]
+        fn init(self) -> arc::R<Self> {
+            panic!("init")
+        }
+
+        #[objc::overrides(hash)]
+        fn hash(&self) -> usize {
+            panic!("hash")
+        }
+
+        #[objc::overrides(description)]
+        fn desc(&self) -> arc::R<ns::String> {
+            ns::Exception::raise(ns::str!(c"description"))
+        }
+
+        #[objc::overrides(version)]
+        fn version() -> isize {
+            panic!("version")
+        }
+    }
+
+    // sent through the runtime, so the trampolines above are what gets called
+    impl UnwindId {
+        #[objc::msg_send(hash)]
+        fn send_hash(&self) -> usize;
+
+        #[objc::msg_send(description)]
+        fn send_desc(&self) -> arc::R<ns::String>;
+
+        #[objc::msg_send(version)]
+        fn send_version() -> isize;
+    }
+
+    #[test]
+    fn overrides_unwind() {
+        use std::panic::{AssertUnwindSafe, catch_unwind};
+
+        // `init` always panics, so the instance is left uninitialized: NSObject's does nothing
+        let obj: arc::R<UnwindId> =
+            unsafe { std::mem::transmute(UnwindId::alloc_with(UnwindInner::default())) };
+
+        assert!(catch_unwind(AssertUnwindSafe(|| obj.send_hash())).is_err());
+        assert!(catch_unwind(UnwindId::send_version).is_err());
+        assert!(catch_unwind(|| UnwindId::cls().new()).is_err());
+
+        let ex = ns::try_catch(|| obj.send_desc()).expect_err("exception");
+        assert!(ex.reason().unwrap().eq(ns::str!(c"description")));
     }
 
     #[test]

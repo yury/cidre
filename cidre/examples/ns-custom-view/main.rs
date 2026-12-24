@@ -80,7 +80,7 @@ mod macos {
 
     #[objc::add_methods]
     impl ns::AppDelegateImpl for AppD {
-        extern "C" fn impl_app_did_finish_launching(
+        extern "C-unwind" fn impl_app_did_finish_launching(
             &mut self,
             _cmd: Option<&objc::Sel>,
             _n: &ns::Notification,

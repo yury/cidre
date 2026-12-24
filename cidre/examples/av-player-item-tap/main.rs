@@ -87,7 +87,7 @@ define_obj_type!(
 impl ca::DisplayLinkTarget for Link {}
 
 impl ca::DisplayLinkTargetImpl for Link {
-    extern "C" fn impl_on_display_link(
+    extern "C-unwind" fn impl_on_display_link(
         &mut self,
         _cmd: Option<&objc::Sel>,
         link: &mut ca::DisplayLink,

@@ -287,7 +287,7 @@ pub fn protocol(args: TokenStream, ts: TokenStream) -> TokenStream {
                     let register_sel = if sel.is_empty() {
                         Cow::Borrowed("None")
                     } else {
-                        ext = "extern \"C\" ";
+                        ext = "extern \"C-unwind\" ";
                         fn_args_str = fn_args_str.replacen("(& self", "(&self", 1);
                         fn_args_str =
                             fn_args_str.replacen("(&self", "(&self, _cmd: Option<&objc::Sel>", 1);
@@ -1127,7 +1127,7 @@ fn regex_self(sig: &str, ty: &str) -> String {
     res
 }
 
-/// Returns the `extern "C"` trampoline plus `super_*` for an override, and its
+/// Returns the `extern "C-unwind"` trampoline plus `super_*` for an override, and its
 /// registration statement.
 fn gen_override(sel: &str, decl: &FnDecl) -> (String, String) {
     assert!(
@@ -1192,7 +1192,7 @@ fn gen_override(sel: &str, decl: &FnDecl) -> (String, String) {
     let tramp = format!(
         "
     #[doc(hidden)]
-    extern \"C\" fn cidre_imp_{name}({receiver}, _cmd: *const std::ffi::c_void{rest_args}) {tramp_ret} {{
+    extern \"C-unwind\" fn cidre_imp_{name}({receiver}, _cmd: *const std::ffi::c_void{rest_args}) {tramp_ret} {{
         {call}
     }}
 
@@ -1234,7 +1234,7 @@ fn takes_self_by_value(decl: &FnDecl) -> bool {
         .is_some_and(|p| matches!(p.replace(' ', "").as_str(), "self" | "mutself"))
 }
 
-/// Returns the `extern "C"` trampoline of an initializer override, its registration
+/// Returns the `extern "C-unwind"` trampoline of an initializer override, its registration
 /// statement, and the `super_*` twin to emit in the `{Type}Init` trait implementation
 /// for `arc::A<Type>`, where `self` is the allocated object.
 fn gen_init_override(sel: &str, decl: &FnDecl, ty: &str) -> (String, String, String) {
@@ -1279,7 +1279,7 @@ fn gen_init_override(sel: &str, decl: &FnDecl, ty: &str) -> (String, String, Str
     let tramp = format!(
         "
     #[doc(hidden)]
-    extern \"C\" fn cidre_imp_{name}(this: arc::A<Self>, _cmd: *const std::ffi::c_void{rest_args}) {ret} {{
+    extern \"C-unwind\" fn cidre_imp_{name}(this: arc::A<Self>, _cmd: *const std::ffi::c_void{rest_args}) {ret} {{
         fn initializer_override_needs_default_inner<T: objc::Obj, I: Default>(
             _: fn() -> &'static objc::ClassInstIvar<T, I>,
         ) {{

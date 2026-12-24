@@ -24,7 +24,7 @@ mod macos {
 
     #[objc::add_methods]
     impl NavigationDelegateImpl for NavD {
-        extern "C" fn impl_web_view_did_finish_navigation(
+        extern "C-unwind" fn impl_web_view_did_finish_navigation(
             &mut self,
             _cmd: Option<&objc::Sel>,
             web_view: &mut wk::WebView,
@@ -43,7 +43,7 @@ mod macos {
             });
         }
 
-        extern "C" fn impl_web_view_did_fail_navigation_err(
+        extern "C-unwind" fn impl_web_view_did_fail_navigation_err(
             &mut self,
             _cmd: Option<&objc::Sel>,
             _web_view: &mut wk::WebView,
