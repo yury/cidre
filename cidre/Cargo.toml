@@ -74,6 +74,7 @@ full = [
   "io_kit",
   "io_pm",
   "nw",
+  "ne",
   "notify",
   "core_motion",
   "core_audio",
@@ -148,6 +149,7 @@ cblas = []
 bnns = []
 vimage = []
 nw = ["ns", "dispatch", "blocks"]
+ne = ["ns"]
 notify = []
 ui = ["ns", "ca", "blocks"]
 ut = ["ns"]

@@ -155,6 +155,13 @@ pub mod lp;
 #[cfg(feature = "nl")]
 pub mod nl;
 
+/// Network Extension
+#[cfg(all(
+    feature = "ne",
+    any(target_os = "ios", all(target_os = "watchos", feature = "watchos_7_0"))
+))]
+pub mod ne;
+
 /// Network
 #[cfg(feature = "nw")]
 pub mod nw;
