@@ -1,4 +1,4 @@
-use crate::{arc, define_obj_type, ns, objc};
+use crate::{arc, blocks, define_obj_type, ns, objc};
 
 define_obj_type!(
    #[doc(alias = "CATransaction")]
@@ -27,6 +27,11 @@ impl Transaction {
 
     #[objc::msg_send(setDisableActions:)]
     pub fn set_disable_actions(val: bool);
+
+    /// Called on the main thread once every animation added after this in the transaction is
+    /// done or removed; at once, on commit, when there is none.
+    #[objc::msg_send(setCompletionBlock:)]
+    pub fn set_completion_block(val: Option<&mut blocks::CompletionBlock>);
 
     #[inline]
     pub fn perform<R, F: FnMut() -> R>(mut f: F) -> R {
