@@ -1,4 +1,4 @@
-use crate::{arc, blocks, define_obj_type, ns, objc};
+use crate::{arc, define_obj_type, ns, objc};
 
 define_obj_type!(
    #[doc(alias = "CATransaction")]
@@ -30,8 +30,9 @@ impl Transaction {
 
     /// Called on the main thread once every animation added after this in the transaction is
     /// done or removed; at once, on commit, when there is none.
+    #[cfg(feature = "blocks")]
     #[objc::msg_send(setCompletionBlock:)]
-    pub fn set_completion_block(val: Option<&mut blocks::CompletionBlock>);
+    pub fn set_completion_block(val: Option<&mut crate::blocks::CompletionBlock>);
 
     #[inline]
     pub fn perform<R, F: FnMut() -> R>(mut f: F) -> R {
