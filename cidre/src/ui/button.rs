@@ -55,6 +55,16 @@ impl Button {
     #[objc::available(ios = 15.0)]
     pub fn set_cfg(&mut self, val: Option<&ui::ButtonCfg>);
 
+    /// Whether the button updates its configuration for its state (highlighted, disabled) by
+    /// itself. True by default.
+    #[objc::msg_send(automaticallyUpdatesConfiguration)]
+    #[objc::available(ios = 15.0)]
+    pub fn automatically_updates_cfg(&self) -> bool;
+
+    #[objc::msg_send(setAutomaticallyUpdatesConfiguration:)]
+    #[objc::available(ios = 15.0)]
+    pub fn set_automatically_updates_cfg(&mut self, val: bool);
+
     #[objc::msg_send(buttonWithType:)]
     pub fn with_type(val: ButtonType) -> arc::R<Self>;
 

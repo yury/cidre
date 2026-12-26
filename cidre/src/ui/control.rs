@@ -117,6 +117,9 @@ impl Control {
     #[objc::msg_send(isHighlighted)]
     pub fn is_highlighted(&self) -> bool;
 
+    #[objc::msg_send(setHighlighted:)]
+    pub fn set_highlighted(&mut self, val: bool);
+
     #[objc::msg_send(state)]
     pub fn state(&self) -> ControlState;
 
